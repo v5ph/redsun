@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Runs both parts in order. Each part's inlist is copied to 'inlist' (the file
+# ./star reads), and its LOGS directory is renamed so part 2 does not overwrite it.
+
+set -e
+
+function run_part {
+    cp "$1" inlist
+    rm -rf LOGS "$3"
+    rm -f "$2"
+    ./rn1
+    if [ ! -r "$2" ]; then
+        echo "failed to create $2 when running $1"
+        exit 1
+    fi
+    mv LOGS "$3"
+}
+
+run_part inlist_prezams prezams.mod LOGS_prezams
+run_part inlist_solar solar.mod LOGS_solar
+
+echo 'finished'

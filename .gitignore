@@ -1,0 +1,24 @@
+# Python
+.venv/
+__pycache__/
+
+# MESA output: commit inlists, not output
+LOGS*/
+photos/
+inlists/*/inlist
+inlists/*/star
+inlists/*/*.mod
+inlists/*/*.data
+inlists/*/restart_photo
+inlists/*/run.log
+inlists/*/make/*.o
+inlists/*/make/*.mod
+inlists/*/make/*.smod
+inlists/*/mk.log
+inlists/*/attempt*/*.data
+
+# input model shipped with MESA's wd_cool_0.6M test case: keep it
+!inlists/wd_0.6M/co_wd_settled.mod
+
+.env
+.DS_Store

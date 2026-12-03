@@ -1,0 +1,563 @@
+DATE: 2026-12-03
+TIME: 08:33:29
+ reading user weak rate file /Users/pc5/mesa/mesa-26.04.1/data/rates_data/rate_tables/S13_r_be7_wk_li7.h5
+ version_number r26.4.1
+ WARNING: Failed to find colors namelist in file: inlist
+load saved model prezams.mod
+
+ change to "pp_and_cno_extras.net"
+ number of species          25
+                               set_initial_model_number           0
+                             set_initial_number_retries           0
+ net name pp_and_cno_extras.net
+ do_element_diffusion T
+                                      atm_option: table
+ kap_option OP_gs98
+ kap_CO_option gs98_co
+ kap_lowT_option lowT_fa05_gs98
+                                        OMP_NUM_THREADS          12
+
+
+   cumulative_energy_error reset to    0.0000000000000000E+00
+__________________________________________________________________________________________________________________________________________________
+
+       step    lg_Tmax     Teff     lg_LH      lg_Lnuc_tot Mass       H_rich     H_cntr     N_cntr     Y_surf   eta_cntr   zones  retry
+  lg_dt_yrs    lg_Tcntr    lg_R     lg_L3a     lg_Lneu     lg_Mdot    He_core    He_cntr    O_cntr     Z_surf   gam_cntr   iters  
+    age_yrs    lg_Dcntr    lg_L     lg_LZ      lg_Lphoto   lg_Dsurf   CO_core    C_cntr     Ne_cntr    Z_cntr   v_div_cs       dt_limit
+__________________________________________________________________________________________________________________________________________________
+
+         10   6.341039   3395.258  -7.358711  -7.358711   0.300000   0.300000   0.708700   0.000945   0.272457  -2.656034   1332      0
+ 5.5105E+00   6.341039   0.032176 -99.000000  -8.756339 -99.000000   0.000000   0.272500   0.008792   0.018768   0.156531      3
+ 2.7225E+06   0.324773  -0.857463 -99.000000 -99.000000  -6.516453   0.000000   0.003204   0.001960   0.018800  0.000E+00    varcontrol
+                               rel_E_err   -6.4370097408190659D-13
+                       log_rel_run_E_err      -12.1913158336734586
+
+   cumulative_energy_error reset to    0.0000000000000000E+00
+         20   6.510480   3507.606  -5.513905  -5.513905   0.300000   0.300000   0.708700   0.000945   0.272350  -2.032736   1356      0
+ 5.9838E+00   6.510480  -0.142772 -99.000000  -6.911119 -99.000000   0.000000   0.272500   0.008792   0.018721   0.157336      5
+ 9.0077E+06   0.839774  -1.150808 -99.000000 -99.000000  -6.189625   0.000000   0.003204   0.001960   0.018800  0.000E+00    varcontrol
+                               rel_E_err    5.6589394805043009D-13
+                       log_rel_run_E_err      -12.2472649505996731
+
+   cumulative_energy_error reset to    0.0000000000000000E+00
+         30   6.681808   3853.251  -3.814243  -3.814243   0.300000   0.300000   0.708700   0.000945   0.271957  -1.375967   1377      0
+ 6.3665E+00   6.681808  -0.320622 -99.000000  -5.210272 -99.000000   0.000000   0.272500   0.008792   0.018686   0.158782      5
+ 2.5439E+07   1.365679  -1.343242 -19.566950 -99.000000  -5.606787   0.000000   0.003204   0.001960   0.018800  0.000E+00    varcontrol
+                               rel_E_err    5.5883545663820890D-13
+                       log_rel_run_E_err      -12.2527160468423766
+
+   cumulative_energy_error reset to    0.0000000000000000E+00
+ hydro_solver_step returned ierr          -1
+ s% model_number          39
+ nz        1394
+ s% num_retries           0
+
+ retry: atm get_table: L < 0      39
+         40   6.821476   3466.669  -2.520283  -2.520283   0.300000   0.300000   0.708690   0.000945   0.272503  -0.780738   1456      1
+ 6.1841E+00   6.821476  -0.469058 -99.000000  -3.913747 -99.000000   0.000000   0.272510   0.008793   0.018800   0.161744      3
+ 5.3198E+07   1.808751  -1.823773 -99.000000 -99.000000  -5.880630   0.000000   0.003204   0.001960   0.018800  0.000E+00        lgTeff
+                               rel_E_err    5.6281655290803225D-13
+                       log_rel_run_E_err      -10.8844946930017414
+
+ exit at x=        0.1635E+15
+  more than nmax =        1000 steps are needed
+do_solve_diffusion FAILED: log_dt       7.000   model   48   iters    0   steps  997   retries    4   nzlo  287   nzhi  403   n  117   nz 1490   diffusion_call_number   49
+ retry      48
+ retry: num_diffusion_solver_steps hard limit      48
+ hydro_solver_step returned ierr          -1
+ s% model_number          49
+ nz        1413
+ s% num_retries           3
+
+ retry: atm get_table: L < 0      49
+         50   6.872494   3987.791  -2.084518  -2.084518   0.300000   0.300000   0.708667   0.000945   0.272072  -0.570492   1501      4
+ 6.0000E+00   6.872494  -0.522249 -99.000000  -3.476400 -99.000000   0.000000   0.272533   0.008792   0.018721   0.162098      5
+ 1.0858E+08   1.964632  -1.686875 -99.000000 -99.000000  -5.230579   0.000000   0.003204   0.001960   0.018800  0.000E+00        lgTeff
+                               rel_E_err    5.6151972375041581D-13
+                       log_rel_run_E_err      -10.7494456284491164
+
+save LOGS/profile1.data for model 50
+save photos/x050 for model 50
+ hydro_solver_step returned ierr          -1
+ s% model_number          57
+ nz        1407
+ s% num_retries           4
+
+ retry: atm get_table: L < 0      57
+ hydro_solver_step returned ierr          -1
+ s% model_number          57
+ nz        1407
+ s% num_retries           5
+
+ retry: atm get_table: L < 0      57
+         60   6.894275   3992.359  -1.895919  -1.895919   0.300000   0.300000   0.708650   0.000945   0.272148  -0.469595   1454      6
+ 5.9370E+00   6.894275  -0.545784 -99.000000  -3.286993 -99.000000   0.000000   0.272550   0.008792   0.018731   0.162688      5
+ 1.2410E+08   2.034694  -1.731957 -16.614642 -99.000000  -5.194114   0.000000   0.003204   0.001960   0.018800  0.000E+00    varcontrol
+                               rel_E_err    5.1772859994728143D-13
+                       log_rel_run_E_err      -10.6525269526338331
+
+ hydro_solver_step returned ierr          -1
+ s% model_number          67
+ nz        1425
+ s% num_retries           6
+
+ retry: atm get_table: L < 0      67
+         70   6.902517   3931.370  -1.824877  -1.824877   0.300000   0.300000   0.708634   0.000945   0.272211  -0.430773   1455      7
+ 5.8416E+00   6.902517  -0.554719 -99.000000  -3.215708 -99.000000   0.000000   0.272566   0.008792   0.018733   0.162928      5
+ 1.3611E+08   2.061321  -1.776568 -16.505497 -99.000000  -5.231956   0.000000   0.003204   0.001960   0.018800  0.000E+00        lgTeff
+                               rel_E_err    5.5937195564076410D-13
+                       log_rel_run_E_err      -10.5639866367854243
+
+ hydro_solver_step returned ierr          -1
+ s% model_number          77
+ nz        1417
+ s% num_retries           7
+
+ retry: atm get_table: L < 0      77
+ hydro_solver_step returned ierr          -1
+ s% model_number          77
+ nz        1417
+ s% num_retries           8
+
+ retry: atm get_table: L < 0      77
+         80   6.908851   3946.486  -1.770324  -1.770324   0.300000   0.300000   0.708616   0.000945   0.272242  -0.400690   1461      9
+ 5.8413E+00   6.908851  -0.561605 -99.000000  -3.161066 -99.000000   0.000000   0.272584   0.008792   0.018737   0.163118      5
+ 1.4776E+08   2.081826  -1.783674 -16.345796 -99.000000  -5.209160   0.000000   0.003204   0.001960   0.018800  0.000E+00    varcontrol
+                               rel_E_err    5.6611572718790471D-13
+                       log_rel_run_E_err      -10.4905738167903309
+
+ hydro_solver_step returned ierr          -1
+ s% model_number          88
+ nz        1425
+ s% num_retries           9
+
+ retry: atm get_table: L < 0      88
+ hydro_solver_step returned ierr          -1
+ s% model_number          88
+ nz        1425
+ s% num_retries          10
+
+ retry: atm get_table: L < 0      88
+         90   6.912435   4021.580  -1.739360  -1.739360   0.300000   0.300000   0.708597   0.000945   0.272205  -0.383594   1445     11
+ 5.9079E+00   6.912435  -0.565511 -99.000000  -3.130209 -99.000000   0.000000   0.272603   0.008792   0.018734   0.163229      5
+ 1.5950E+08   2.093440  -1.758742 -16.255620 -99.000000  -5.145304   0.000000   0.003204   0.001960   0.018800  0.000E+00        lgTeff
+                               rel_E_err    5.4740605598259805D-13
+                       log_rel_run_E_err      -10.4254039141396895
+
+ hydro_solver_step returned ierr          -1
+ s% model_number          98
+ nz        1431
+ s% num_retries          11
+
+ retry: atm get_table: L < 0      98
+ hydro_solver_step returned ierr          -1
+ s% model_number          98
+ nz        1431
+ s% num_retries          12
+
+ retry: atm get_table: L < 0      98
+
+__________________________________________________________________________________________________________________________________________________
+
+       step    lg_Tmax     Teff     lg_LH      lg_Lnuc_tot Mass       H_rich     H_cntr     N_cntr     Y_surf   eta_cntr   zones  retry
+  lg_dt_yrs    lg_Tcntr    lg_R     lg_L3a     lg_Lneu     lg_Mdot    He_core    He_cntr    O_cntr     Z_surf   gam_cntr   iters  
+    age_yrs    lg_Dcntr    lg_L     lg_LZ      lg_Lphoto   lg_Dsurf   CO_core    C_cntr     Ne_cntr    Z_cntr   v_div_cs       dt_limit
+__________________________________________________________________________________________________________________________________________________
+
+        100   6.914885   3842.111  -1.718080  -1.718080   0.300000   0.300000   0.708577   0.000945   0.272362  -0.371884   1473     13
+ 5.6793E+00   6.914885  -0.568158 -99.000000  -3.109149 -99.000000   0.000000   0.272623   0.008792   0.018740   0.163305      4
+ 1.7036E+08   2.101381  -1.843342 -16.117317 -99.000000  -5.304705   0.000000   0.003204   0.001960   0.018800  0.000E+00        lgTeff
+                               rel_E_err    5.4994344732854019D-13
+                       log_rel_run_E_err      -10.3681658610140897
+
+save LOGS/profile2.data for model 100
+save photos/x100 for model 100
+        110   6.918194   4545.172  -1.689270  -1.689270   0.300000   0.300000   0.708554   0.000945   0.272525  -0.356001   1436     13
+ 6.4047E+00   6.918194  -0.571836 -99.000000  -3.080728 -99.000000   0.000000   0.272646   0.008792   0.018790   0.163410      5
+ 1.8297E+08   2.112118  -1.558778 -16.117317 -99.000000  -4.719816   0.000000   0.003204   0.001960   0.018800  0.000E+00    varcontrol
+                               rel_E_err    5.4474897987861643D-13
+                       log_rel_run_E_err      -10.3185714149441026
+
+ hydro_solver_step returned ierr          -1
+ s% model_number         111
+ nz        1426
+ s% num_retries          13
+
+ retry: atm get_table: L < 0     111
+ hydro_solver_step returned ierr          -1
+ s% model_number         111
+ nz        1426
+ s% num_retries          14
+
+ retry: atm get_table: L < 0     111
+        120   6.917771   4454.989  -1.692574  -1.692574   0.300000   0.300000   0.708536   0.000945   0.272020  -0.358122   1445     15
+ 6.2385E+00   6.917771  -0.571357 -99.000000  -3.084411 -99.000000   0.000000   0.272664   0.008792   0.018736   0.163396      5
+ 1.9285E+08   2.110718  -1.592635 -16.098012 -99.000000  -4.770116   0.000000   0.003204   0.001960   0.018800  0.000E+00        lgTeff
+                               rel_E_err    5.4829149697880282D-13
+                       log_rel_run_E_err      -10.2709110954922824
+
+ hydro_solver_step returned ierr          -1
+ s% model_number         122
+ nz        1431
+ s% num_retries          15
+
+ retry: atm get_table: L < 0     122
+ hydro_solver_step returned ierr          -1
+ s% model_number         122
+ nz        1431
+ s% num_retries          16
+
+ retry: atm get_table: L < 0     122
+ hydro_solver_step returned ierr          -1
+ s% model_number         122
+ nz        1431
+ s% num_retries          17
+
+ retry: atm get_table: L < 0     122
+        130   6.917169   4299.162  -1.697436  -1.697436   0.300000   0.300000   0.708519   0.000945   0.272131  -0.361094   1463     18
+ 6.1126E+00   6.917169  -0.570676 -99.000000  -3.089625 -99.000000   0.000000   0.272681   0.008792   0.018735   0.163377      5
+ 2.0144E+08   2.108741  -1.653124 -16.028376 -99.000000  -4.900844   0.000000   0.003204   0.001960   0.018800  0.000E+00    varcontrol
+                               rel_E_err    5.7774891964466795D-13
+                       log_rel_run_E_err      -10.2270614264639139
+
+ hydro_solver_step returned ierr          -1
+ s% model_number         135
+ nz        1432
+ s% num_retries          18
+
+ retry: atm get_table: L < 0     135
+ hydro_solver_step returned ierr          -1
+ s% model_number         135
+ nz        1432
+ s% num_retries          19
+
+ retry: atm get_table: L < 0     135
+        140   6.917647   4091.785  -1.692848  -1.692848   0.300000   0.300000   0.708498   0.000945   0.272268  -0.358866   1457     20
+ 5.9579E+00   6.917647  -0.571168 -99.000000  -3.085560 -99.000000   0.000000   0.272702   0.008792   0.018736   0.163391      5
+ 2.1233E+08   2.110272  -1.739991 -15.997342 -99.000000  -5.073516   0.000000   0.003204   0.001960   0.018800  0.000E+00        lgTeff
+                               rel_E_err    5.6645236259957704D-13
+                       log_rel_run_E_err      -10.1883349798560516
+
+ hydro_solver_step returned ierr          -1
+ s% model_number         146
+ nz        1430
+ s% num_retries          20
+
+ retry: atm get_table: L < 0     146
+ hydro_solver_step returned ierr          -1
+ s% model_number         146
+ nz        1430
+ s% num_retries          21
+
+ retry: atm get_table: L < 0     146
+        150   6.917387   3942.780  -1.694606  -1.694606   0.300000   0.300000   0.708478   0.000945   0.272388  -0.360200   1467     22
+ 5.8123E+00   6.917387  -0.570861 -99.000000  -3.087839 -99.000000   0.000000   0.272722   0.008792   0.018738   0.163383      5
+ 2.2289E+08   2.109404  -1.803819 -16.098012 -99.000000  -5.201042   0.000000   0.003204   0.001960   0.018800  0.000E+00        lgTeff
+                               rel_E_err    5.6580640322890480D-13
+                       log_rel_run_E_err      -10.1518516891834398
+
+save LOGS/profile3.data for model 150
+save photos/x150 for model 150
+ hydro_solver_step returned ierr          -1
+ s% model_number         156
+ nz        1426
+ s% num_retries          22
+
+ retry: atm get_table: L < 0     156
+ hydro_solver_step returned ierr          -1
+ s% model_number         156
+ nz        1426
+ s% num_retries          23
+
+ retry: atm get_table: L < 0     156
+        160   6.917957   4197.065  -1.689101  -1.689101   0.300000   0.300000   0.708457   0.000945   0.272244  -0.357530   1476     24
+ 6.0402E+00   6.917957  -0.571501 -99.000000  -3.082987 -99.000000   0.000000   0.272743   0.008792   0.018735   0.163401      5
+ 2.3389E+08   2.111233  -1.696526 -16.098012 -99.000000  -4.986914   0.000000   0.003204   0.001960   0.018800  0.000E+00        lgTeff
+                               rel_E_err    5.4880773161780564D-13
+                       log_rel_run_E_err      -10.1195611785407458
+
+ hydro_solver_step returned ierr          -1
+ s% model_number         169
+ nz        1424
+ s% num_retries          24
+
+ retry: atm get_table: L < 0     169
+ hydro_solver_step returned ierr          -1
+ s% model_number         169
+ nz        1424
+ s% num_retries          25
+
+ retry: atm get_table: L < 0     169
+        170   6.918688   3961.690  -1.682068  -1.682068   0.300000   0.300000   0.708434   0.000945   0.272418  -0.354081   1480     26
+ 5.8299E+00   6.918688  -0.572266 -99.000000  -3.076749 -99.000000   0.000000   0.272766   0.008792   0.018737   0.163424      5
+ 2.4569E+08   2.113586  -1.798317 -16.044766 -99.000000  -5.186598   0.000000   0.003204   0.001960   0.018800  0.000E+00        lgTeff
+                               rel_E_err    5.7423963425638710D-13
+                       log_rel_run_E_err      -10.0896501398388505
+
+ hydro_solver_step returned ierr          -1
+ s% model_number         180
+ nz        1434
+ s% num_retries          26
+
+ retry: atm get_table: L < 0     180
+ hydro_solver_step returned ierr          -1
+ s% model_number         180
+ nz        1434
+ s% num_retries          27
+
+ retry: atm get_table: L < 0     180
+ hydro_solver_step returned ierr          -1
+ s% model_number         180
+ nz        1434
+ s% num_retries          28
+
+ retry: atm get_table: L < 0     180
+        180   6.919219   3497.808  -1.676759  -1.676759   0.300000   0.300000   0.708413   0.000945   0.272787  -0.351593   1434     29
+ 5.7193E+00   6.919219  -0.572784 -99.000000  -3.072232 -99.000000   0.000000   0.272787   0.008792   0.018800   0.163440      7
+ 2.5646E+08   2.115289  -2.015690 -15.968378 -99.000000  -5.729910   0.000000   0.003204   0.001960   0.018800  0.000E+00         retry
+                               rel_E_err    5.5029467055654422D-13
+                       log_rel_run_E_err      -10.0616902650422304
+
+        190   6.918290   4283.299  -1.684314  -1.684314   0.300000   0.300000   0.708397   0.000945   0.272258  -0.356155   1443     29
+ 6.0915E+00   6.918290  -0.571850 -99.000000  -3.080259 -99.000000   0.000000   0.272803   0.008792   0.018735   0.163410      5
+ 2.6514E+08   2.112246  -1.661893 -16.012582 -99.000000  -4.912861   0.000000   0.003204   0.001960   0.018800  0.000E+00        lgTeff
+                               rel_E_err    5.5940248165462293D-13
+                       log_rel_run_E_err      -10.0338026475246878
+
+ hydro_solver_step returned ierr          -1
+ s% model_number         193
+ nz        1434
+ s% num_retries          29
+
+ retry: atm get_table: L < 0     193
+ hydro_solver_step returned ierr          -1
+ s% model_number         193
+ nz        1434
+ s% num_retries          30
+
+ retry: atm get_table: L < 0     193
+
+__________________________________________________________________________________________________________________________________________________
+
+       step    lg_Tmax     Teff     lg_LH      lg_Lnuc_tot Mass       H_rich     H_cntr     N_cntr     Y_surf   eta_cntr   zones  retry
+  lg_dt_yrs    lg_Tcntr    lg_R     lg_L3a     lg_Lneu     lg_Mdot    He_core    He_cntr    O_cntr     Z_surf   gam_cntr   iters  
+    age_yrs    lg_Dcntr    lg_L     lg_LZ      lg_Lphoto   lg_Dsurf   CO_core    C_cntr     Ne_cntr    Z_cntr   v_div_cs       dt_limit
+__________________________________________________________________________________________________________________________________________________
+
+        200   6.917337   3975.819  -1.692029  -1.692029   0.300000   0.300000   0.708379   0.000945   0.272465  -0.360834   1460     31
+ 5.8464E+00   6.917337  -0.570769 -99.000000  -3.088499 -99.000000   0.000000   0.272821   0.008792   0.018737   0.163379      5
+ 2.7461E+08   2.109123  -1.789138 -16.061800 -99.000000  -5.177487   0.000000   0.003204   0.001960   0.018800  0.000E+00        lgTeff
+                               rel_E_err    5.5752965578646236D-13
+                       log_rel_run_E_err      -10.0075296104549789
+
+save LOGS/profile4.data for model 200
+save photos/x200 for model 200
+ hydro_solver_step returned ierr          -1
+ s% model_number         204
+ nz        1428
+ s% num_retries          31
+
+ retry: atm get_table: L < 0     204
+ hydro_solver_step returned ierr          -1
+ s% model_number         204
+ nz        1428
+ s% num_retries          32
+
+ retry: atm get_table: L < 0     204
+        210   6.918004   4400.040  -1.685327  -1.685327   0.300000   0.300000   0.708356   0.000945   0.272226  -0.357700   1450     33
+ 6.1856E+00   6.918004  -0.571534 -99.000000  -3.082814 -99.000000   0.000000   0.272844   0.008792   0.018734   0.163400      5
+ 2.8650E+08   2.111266  -1.614548 -16.061800 -99.000000  -4.813051   0.000000   0.003204   0.001960   0.018800  0.000E+00        lgTeff
+                               rel_E_err    5.6145132290477307D-13
+                       log_rel_run_E_err       -9.9844031628206142
+
+ hydro_solver_step returned ierr          -1
+ s% model_number         214
+ nz        1433
+ s% num_retries          33
+
+ retry: atm get_table: L < 0     214
+ hydro_solver_step returned ierr          -1
+ s% model_number         214
+ nz        1433
+ s% num_retries          34
+
+ retry: atm get_table: L < 0     214
+        220   6.917334   3971.417  -1.690510  -1.690510   0.300000   0.300000   0.708337   0.000945   0.272509  -0.361010   1453     35
+ 5.8415E+00   6.917334  -0.570749 -99.000000  -3.088618 -99.000000   0.000000   0.272863   0.008792   0.018737   0.163378      5
+ 2.9619E+08   2.109066  -1.791023 -16.079529 -99.000000  -5.180986   0.000000   0.003204   0.001960   0.018800  0.000E+00        lgTeff
+                               rel_E_err    5.4074925200125440D-13
+                       log_rel_run_E_err       -9.9612900321138120
+
+ hydro_solver_step returned ierr          -1
+ s% model_number         227
+ nz        1421
+ s% num_retries          35
+
+ retry: atm get_table: L < 0     227
+ hydro_solver_step returned ierr          -1
+ s% model_number         227
+ nz        1421
+ s% num_retries          36
+
+ retry: atm get_table: L < 0     227
+        230   6.917828   3970.488  -1.685257  -1.685257   0.300000   0.300000   0.708316   0.000945   0.272537  -0.358705   1468     37
+ 5.8406E+00   6.917828  -0.571281 -99.000000  -3.084414 -99.000000   0.000000   0.272884   0.008792   0.018738   0.163394      5
+ 3.0743E+08   2.110649  -1.792492 -16.079529 -99.000000  -5.180000   0.000000   0.003204   0.001960   0.018800  0.000E+00    varcontrol
+                               rel_E_err    5.3801793843231584D-13
+                       log_rel_run_E_err       -9.9401138836073315
+
+ hydro_solver_step returned ierr          -1
+ s% model_number         238
+ nz        1426
+ s% num_retries          37
+
+ retry: atm get_table: L < 0     238
+ hydro_solver_step returned ierr          -1
+ s% model_number         238
+ nz        1426
+ s% num_retries          38
+
+ retry: atm get_table: L < 0     238
+        240   6.917897   4049.295  -1.683679  -1.683679   0.300000   0.300000   0.708294   0.000945   0.272503  -0.358462   1446     39
+ 5.9169E+00   6.917897  -0.571355 -99.000000  -3.083875 -99.000000   0.000000   0.272906   0.008792   0.018736   0.163396      5
+ 3.1914E+08   2.110846  -1.758498 -16.044766 -99.000000  -5.112384   0.000000   0.003204   0.001960   0.018800  0.000E+00        lgTeff
+                               rel_E_err    5.4294071910109245D-13
+                       log_rel_run_E_err       -9.9198462111111141
+
+ hydro_solver_step returned ierr          -1
+ s% model_number         248
+ nz        1431
+ s% num_retries          39
+
+ retry: atm get_table: L < 0     248
+ hydro_solver_step returned ierr          -1
+ s% model_number         248
+ nz        1431
+ s% num_retries          40
+
+ retry: atm get_table: L < 0     248
+        250   6.918097   3857.624  -1.680944  -1.680944   0.300000   0.300000   0.708273   0.000945   0.272662  -0.357575   1470     41
+ 5.6942E+00   6.918097  -0.571545 -99.000000  -3.082201 -99.000000   0.000000   0.272927   0.008792   0.018741   0.163402      4
+ 3.3000E+08   2.111473  -1.843116 -16.044766 -99.000000  -5.285602   0.000000   0.003204   0.001960   0.018800  0.000E+00        lgTeff
+                               rel_E_err    5.6106767192092601D-13
+                       log_rel_run_E_err       -9.9005283111214339
+
+save LOGS/profile5.data for model 250
+save photos/x250 for model 250
+ hydro_solver_step returned ierr          -1
+ s% model_number         259
+ nz        1428
+ s% num_retries          41
+
+ retry: atm get_table: L < 0     259
+ hydro_solver_step returned ierr          -1
+ s% model_number         259
+ nz        1428
+ s% num_retries          42
+
+ retry: atm get_table: L < 0     259
+        260   6.917896   4148.680  -1.681716  -1.681716   0.300000   0.300000   0.708252   0.000945   0.272475  -0.358628   1477     43
+ 6.0062E+00   6.917896  -0.571348 -99.000000  -3.083973 -99.000000   0.000000   0.272948   0.008792   0.018735   0.163395      5
+ 3.4127E+08   2.110796  -1.716362 -15.997342 -99.000000  -5.027761   0.000000   0.003204   0.001960   0.018800  0.000E+00          hold
+                               rel_E_err    5.4104875673645893D-13
+                       log_rel_run_E_err       -9.8816492693966218
+
+ hydro_solver_step returned ierr          -1
+ s% model_number         269
+ nz        1432
+ s% num_retries          43
+
+ retry: atm get_table: L < 0     269
+ hydro_solver_step returned ierr          -1
+ s% model_number         269
+ nz        1432
+ s% num_retries          44
+
+ retry: atm get_table: L < 0     269
+        270   6.918100   3916.663  -1.678840  -1.678840   0.300000   0.300000   0.708231   0.000945   0.272655  -0.357723   1478     45
+ 5.7770E+00   6.918100  -0.571539 -99.000000  -3.082264 -99.000000   0.000000   0.272969   0.008792   0.018738   0.163401      5
+ 3.5229E+08   2.111435  -1.816718 -16.044766 -99.000000  -5.226834   0.000000   0.003204   0.001960   0.018800  0.000E+00        lgTeff
+                               rel_E_err    5.6682353344848938D-13
+                       log_rel_run_E_err       -9.8633647676077203
+
+ hydro_solver_step returned ierr          -1
+ s% model_number         280
+ nz        1430
+ s% num_retries          45
+
+ retry: atm get_table: L < 0     280
+ hydro_solver_step returned ierr          -1
+ s% model_number         280
+ nz        1430
+ s% num_retries          46
+
+ retry: atm get_table: L < 0     280
+        280   6.917704   3497.433  -1.681394  -1.681394   0.300000   0.300000   0.708211   0.000945   0.272989  -0.359717   1430     47
+ 5.9993E+00   6.917704  -0.571048 -99.000000  -3.085720 -99.000000   0.000000   0.272989   0.008792   0.018800   0.163388      7
+ 3.6283E+08   2.110122  -2.012404 -16.061800 -99.000000  -5.732459   0.000000   0.003204   0.001960   0.018800  0.000E+00         retry
+                               rel_E_err    5.8095916213723405D-13
+                       log_rel_run_E_err       -9.8456517684669560
+
+ hydro_solver_step returned ierr          -1
+ s% model_number         290
+ nz        1433
+ s% num_retries          47
+
+ retry: atm get_table: L < 0     290
+ hydro_solver_step returned ierr          -1
+ s% model_number         290
+ nz        1433
+ s% num_retries          48
+
+ retry: atm get_table: L < 0     290
+        290   6.917953   3497.401  -1.678030  -1.678030   0.300000   0.300000   0.708190   0.000945   0.273010  -0.358597   1433     49
+ 5.8426E+00   6.917953  -0.571311 -99.000000  -3.083629 -99.000000   0.000000   0.273010   0.008792   0.018800   0.163395      6
+ 3.7394E+08   2.110907  -2.012946 -16.079529 -99.000000  -5.732017   0.000000   0.003204   0.001960   0.018800  0.000E+00         retry
+                               rel_E_err    5.9017126657168188D-13
+                       log_rel_run_E_err       -9.8292774416513478
+
+
+stop because model_number >= max_model_number
+      300      300
+
+
+__________________________________________________________________________________________________________________________________________________
+
+       step    lg_Tmax     Teff     lg_LH      lg_Lnuc_tot Mass       H_rich     H_cntr     N_cntr     Y_surf   eta_cntr   zones  retry
+  lg_dt_yrs    lg_Tcntr    lg_R     lg_L3a     lg_Lneu     lg_Mdot    He_core    He_cntr    O_cntr     Z_surf   gam_cntr   iters  
+    age_yrs    lg_Dcntr    lg_L     lg_LZ      lg_Lphoto   lg_Dsurf   CO_core    C_cntr     Ne_cntr    Z_cntr   v_div_cs       dt_limit
+__________________________________________________________________________________________________________________________________________________
+
+        300   6.917251   4286.133  -1.683495  -1.683495   0.300000   0.300000   0.708173   0.000945   0.272510  -0.362054   1438     49
+ 6.1024E+00   6.917251  -0.570627 -99.000000  -3.089705 -99.000000   0.000000   0.273027   0.008792   0.018738   0.163373      5
+ 3.8296E+08   2.108604  -1.658297 -16.117317 -99.000000  -4.909552   0.000000   0.003204   0.001960   0.018800  0.000E+00        lgTeff
+                               rel_E_err    5.3047645901113308D-13
+                       log_rel_run_E_err       -9.8126857391686535
+
+save LOGS/profile6.data for model 300
+save photos/x300 for model 300
+save profile_end.data for model 300
+                                         solver retries          47
+                                     diff steps retries           1
+
+                                    varcontrol dt limit         102
+                                  max increase dt limit          13
+                                          dX/X dt limit           1
+                                        lgTeff dt limit         184
+
+termination code: max_model_number
+__________________________________________________________________________________________________________________________________________________
+
+       step    lg_Tmax     Teff     lg_LH      lg_Lnuc_tot Mass       H_rich     H_cntr     N_cntr     Y_surf   eta_cntr   zones  retry
+  lg_dt_yrs    lg_Tcntr    lg_R     lg_L3a     lg_Lneu     lg_Mdot    He_core    He_cntr    O_cntr     Z_surf   gam_cntr   iters  
+    age_yrs    lg_Dcntr    lg_L     lg_LZ      lg_Lphoto   lg_Dsurf   CO_core    C_cntr     Ne_cntr    Z_cntr   v_div_cs       dt_limit
+__________________________________________________________________________________________________________________________________________________
+
+        300   6.917251   4286.133  -1.683495  -1.683495   0.300000   0.300000   0.708173   0.000945   0.272510  -0.362054   1438     49
+ 6.1024E+00   6.917251  -0.570627 -99.000000  -3.089705 -99.000000   0.000000   0.273027   0.008792   0.018738   0.163373      5
+ 3.8296E+08   2.108604  -1.658297 -16.117317 -99.000000  -4.909552   0.000000   0.003204   0.001960   0.018800  0.000E+00        lgTeff
+                               rel_E_err    5.3047645901113308D-13
+                       log_rel_run_E_err       -9.8126857391686535
+
+DATE: 2026-12-03
+TIME: 08:39:16

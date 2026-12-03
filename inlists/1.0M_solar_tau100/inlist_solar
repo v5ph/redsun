@@ -1,0 +1,111 @@
+! Part 2 of 2: evolve the part 1 model to the solar age.
+! Physics follows MESA's star/test_suite/simplex_solar_calibration (inlist_solar),
+! minus its astero/simplex machinery and custom mesh function. See README.md.
+
+&star_job
+
+      show_log_description_at_start = .false.
+
+      load_saved_model = .true.
+      load_model_filename = 'prezams.mod'
+
+      save_model_when_terminate = .true.
+      save_model_filename = 'solar.mod'
+      required_termination_code_string = 'max_age'
+
+      ! the profile used for validation and the fusion-profile figure (Q2)
+      write_profile_when_terminate = .true.
+      filename_for_profile_when_terminate = 'profile_solar_age.data'
+
+      change_initial_net = .true.
+      new_net_name = 'pp_and_cno_extras.net'
+
+      set_initial_model_number = .true.
+      initial_model_number = 0
+
+      set_cumulative_energy_error_each_step_if_age_less_than = 4d7
+      new_cumulative_energy_error = 0d0
+
+/ ! end of star_job namelist
+
+
+&eos
+
+/ ! end of eos namelist
+
+
+&kap
+
+      use_Type2_opacities = .false.
+      kap_file_prefix = 'OP_gs98'
+      kap_lowT_prefix = 'lowT_fa05_gs98'
+
+/ ! end of kap namelist
+
+
+&controls
+
+      initial_mass = 1.0d0
+      initial_y = 0.2725d0
+      initial_z = 0.0188d0
+
+      ! 4.57 Gyr after ZAMS plus ~40 Myr pre-main-sequence, following MESA's
+      ! simplex_solar_calibration (age_target = 4.61d9)
+      max_age = 4.61d9
+      max_model_number = 3000
+
+      mesh_delta_coeff = 0.5
+      use_gold2_tolerances = .true.
+      max_years_for_timestep = 1d7
+      varcontrol_target = 1d-3
+      max_timestep_factor = 2d0
+      delta_lgT_cntr_limit = 0.1
+      delta_lgRho_cntr_limit = 0.5
+
+      atm_option = 'table'
+      ! Sensitivity run: the ONLY change from inlists/1.0M_solar. Uses the same
+      ! atmosphere tables as the 0.30 Msun model so the Sun-M dwarf comparison
+      ! differs in mass alone. See README.md.
+      atm_table = 'tau_100'
+
+      ! gravitational settling, included in BS05
+      do_element_diffusion = .true.
+      do_diffusion_heating = .true.
+      diffusion_dt_limit = 7d11
+      diffusion_T_full_on = 1d3
+      diffusion_T_full_off = 1d3
+      diffusion_calculates_ionization = .true.
+      diffusion_num_classes = 4
+      diffusion_class_representative(1) = 'h1'
+      diffusion_class_representative(2) = 'he4'
+      diffusion_class_representative(3) = 'o16'
+      diffusion_class_representative(4) = 'fe56'
+      diffusion_class_A_max(1) = 2
+      diffusion_class_A_max(2) = 4
+      diffusion_class_A_max(3) = 16
+      diffusion_class_A_max(4) = 10000
+      diffusion_use_isolve = .true.
+      diffusion_rtol_for_isolve = 1d-4
+      diffusion_atol_for_isolve = 1d-5
+      diffusion_maxsteps_for_isolve = 1000
+      diffusion_isolve_solver = 'ros2_solver'
+
+      energy_eqn_option = 'dedt'
+      mlt_Pturb_factor = 1
+      MLT_option = 'TDC'
+
+      num_trace_history_values = 2
+      trace_history_value_name(1) = 'rel_E_err'
+      trace_history_value_name(2) = 'log_rel_run_E_err'
+
+      photo_interval = 50
+      profile_interval = 50
+      history_interval = 10
+      terminal_interval = 10
+
+/ ! end of controls namelist
+
+
+&pgstar
+
+/ ! end of pgstar namelist

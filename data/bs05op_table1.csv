@@ -1,0 +1,11 @@
+# BS05(OP) row of Table 1, Bahcall, Serenelli & Basu (2005), ApJ 621, L85, arXiv:astro-ph/0412440
+# alpha_convec is code-specific and is not compared. Rcz is in units of R_sun.
+quantity,value
+alpha_convec,2.11
+Y_initial,0.2725
+Z_initial,0.0188
+Rcz,0.7138
+Y_surf,0.243
+Z_surf,0.0170
+Y_c,0.634
+Z_c,0.0202

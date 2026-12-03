@@ -1,0 +1,121 @@
+! Cool a 0.61 Msun carbon-oxygen white dwarf until its centre drops below 1 million K.
+! Physics follows MESA's star/test_suite/wd_cool_0.6M (inlist_wd_cool_0.6M) unchanged.
+! Only run bookkeeping differs; see README.md.
+!
+! This is a CONTRAST case, not an M-dwarf model: a white dwarf has no fusion and is
+! held up by electron degeneracy pressure instead of hot-gas pressure.
+
+&star_job
+
+      show_log_description_at_start = .false.
+
+      ! starting model shipped with MESA: a settled 0.61 Msun C/O white dwarf with a
+      ! thin hydrogen-rich surface layer (made by MESA's make_co_wd test case)
+      load_saved_model = .true.
+      load_model_filename = 'co_wd_settled.mod'
+
+      save_model_when_terminate = .true.
+      save_model_filename = 'final.mod'
+      required_termination_code_string = 'log_center_temp_lower_limit'
+
+      ! the profile used for analysis
+      write_profile_when_terminate = .true.
+      filename_for_profile_when_terminate = 'profile_end.data'
+
+      set_initial_age = .true.
+      initial_age = 0          ! age counts from the start of cooling
+
+      set_initial_model_number = .true.
+      initial_model_number = 0
+
+      set_initial_dt = .true.
+      years_for_initial_dt = 1d2
+
+      pgstar_flag = .false.    ! no plot windows (runs in the background)
+
+/ ! end of star_job namelist
+
+
+&eos
+
+      ! Skye: an equation of state built for dense, degenerate, crystallising matter
+      use_Skye = .true.
+      use_PC = .false.
+      Skye_solid_mixing_rule = 'Ogata'
+
+/ ! end of eos namelist
+
+
+&kap
+
+      Zbase = 0.02d0
+      kap_file_prefix = 'gs98'
+      use_Type2_opacities = .true.
+
+/ ! end of kap namelist
+
+
+&controls
+
+      ! stop when the centre has cooled below 10^6 K
+      log_center_temp_lower_limit = 6d0
+
+      ! the test suite caps this at 1500; raised so the run is not cut off early
+      max_model_number = 10000
+
+      energy_eqn_option = 'eps_grav'
+      use_time_centered_eps_grav = .true.
+      limit_for_rel_error_in_energy_conservation = 1d-4
+      hard_limit_for_rel_error_in_energy_conservation = 1d-3
+      use_gold2_tolerances = .true.
+
+      atm_option = 'table'
+      atm_table = 'WD_tau_25'  ! atmosphere tables made for white dwarfs
+
+      ! carbon/oxygen separate as the core freezes, releasing heat
+      do_phase_separation = .true.
+      do_phase_separation_heating = .true.
+
+      ! heavy elements sink, light ones float
+      do_element_diffusion = .true.
+      diffusion_use_full_net = .true.
+      do_WD_sedimentation_heating = .true.
+      do_diffusion_heating = .false.
+
+      mesh_delta_coeff = 0.75
+
+      when_to_stop_rtol = 1d-3
+      when_to_stop_atol = 1d-3
+
+      thermohaline_coeff = 1000
+
+      MLT_option = 'ML2'
+      mixing_length_alpha = 1.8
+
+      clip_D_limit = 0
+      prune_bad_cz_min_Hp_height = 0
+      remove_mixing_glitches = .true.
+      okay_to_remove_mixing_singleton = .true.
+      min_convective_gap = -1
+      min_thermohaline_gap = 0
+      min_thermohaline_dropout = 0
+      max_dropout_gradL_sub_grada = 1d-3
+      min_semiconvection_gap = 0
+      remove_embedded_semiconvection = .false.
+
+      num_trace_history_values = 2
+      trace_history_value_name(1) = 'rel_E_err'
+      trace_history_value_name(2) = 'log_rel_run_E_err'
+
+      photo_interval = 50
+      profile_interval = 50
+      history_interval = 10
+      terminal_interval = 10
+      write_header_frequency = 10
+
+/ ! end of controls namelist
+
+
+&pgstar
+
+/ ! end of pgstar namelist

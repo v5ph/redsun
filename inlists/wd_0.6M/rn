@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# One part: copy inlist_wd to 'inlist' (the file ./star reads) and run it.
+
+set -e
+
+cp inlist_wd inlist
+rm -rf LOGS final.mod
+./rn1
+if [ ! -r final.mod ]; then
+    echo "failed to create final.mod"
+    exit 1
+fi
+echo 'finished'
