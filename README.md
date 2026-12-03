@@ -1,164 +1,221 @@
 # Redsun*
 
-Simulating fusion inside of M-Class Stars.
+**A multiscale investigation of nuclear fusion in M-dwarf stars**
 
-An analysis of the fusion rates within the stellar core of the object.
+**Project type:** Undergraduate senior thesis in astrophysics  
+**Primary tools:** MESA (stellar evolution), Python (analysis), published nuclear-reaction physics  
+**Computing constraint:** One personal laptop; no cluster, GPU, or large-scale particle simulation assumed.
 
----
+## 1. Research objective
 
-## What this project is, and what it is not
+Redsun* investigates how the internal environments of low-mass M-dwarf stars establish and sustain nuclear fusion, and how local stellar conditions affect the statistical likelihood of individual nuclear reactions.
 
-**It is:** an analysis thesis. MESA is an established, validated 1D stellar structure and evolution code. We run it, extract radial profiles, and characterize where fusion happens and how the burning region responds to stellar mass.
+The project links three levels of description:
 
-**It is not:** a from-scratch stellar structure solver. An earlier version of this plan called for writing a four-equation BVP solver with a hand-rolled equation of state and Gamow-integrated reaction rates. That scope was cut on advisor recommendation as too large for an undergraduate thesis carried alongside full coursework. Do not reintroduce it.
+1. **Macroscopic:** Gravity, hydrostatic structure, temperature, density, and convection.
+2. **Statistical:** Particle energy distributions, reaction rates, and plasma screening.
+3. **Microscopic:** Coulomb tunneling and the weak-interaction bottleneck of proton–proton fusion.
 
-**It is also not:** an N-body or particle-level simulation. See premise P2 below for why that is physically meaningless here.
+The central theme is how individually rare, probabilistic fusion reactions collectively support persistent stellar energy generation.
 
-The contribution is the characterization and the controlled parameter sweeps, not the solver. This should be stated plainly in the thesis introduction rather than left for a committee member to raise.
+**Central research question:** How do the physical environments inside M dwarfs shape the spatial distribution and probability of proton–proton fusion, and how does this microscopic physics connect to sustained stellar energy output?
 
----
+## 2. Boundaries of the project
 
-## 3. Scope
+**This is an analysis thesis, not a new stellar evolution code.** MESA supplies validated 1D stellar models. The thesis contribution is reproducible profile analysis, physically grounded reaction-rate calculations, and controlled comparisons across stellar masses.
 
-**Subject:** M-dwarf stars, roughly 0.2 to 0.6 solar masses.
+**This is not an N-body plasma simulation.** A model following individual protons through billions of years of encounters is neither required nor scientifically appropriate for the core questions.
 
-**Validation case:** one 1 solar-mass run, used to prove the setup is sound before the subject runs are trusted.
+**This is not a quantum many-body simulation.** The project does not attempt to propagate a coherent wavefunction for an entire stellar plasma.
 
-**Three questions:**
+**Wave-packet interference and quantum coherence are explicitly exploratory under Q6 only.** They are literature-led or, at most, illustrated with a small, separate toy model. They are **not** required for completion, are **not** presumed important to stellar fusion rates, and will **not** be used to claim a new mechanism without evidence.
 
-### Q1. Where inside the star does fusion actually occur?
+“Higher-dimensional” means initially **multivariable parameter space**—mass, radius, temperature, density, composition, time, and screening—not additional physical spatial dimensions.
 
-The question splits two ways and the split is the result:
+## 3. Six research questions
 
-- The volumetric energy generation rate eps(r) is monotonically decreasing and peaks at r = 0.
-- The shell-integrated contribution dL/dr = 4 pi r^2 rho eps peaks at finite radius, because the r^2 geometric factor beats the falling rate for a while before losing to it.
+The thesis has **five required questions (Q1–Q5)** and **one explicitly exploratory, optional question (Q6)**. The questions progress from stellar structure to nuclear-reaction physics and then to collective behavior.
 
-In the Sun that shell peak sits near 0.09 to 0.10 solar radii, so most of the Sun's luminosity originates in a shell rather than at the central point. Determining the analogous structure in M dwarfs is the core of the thesis.
+### I. Stellar structure
 
-**Deliverable:** eps(r) and dL/dr on a shared radial axis, with enclosed luminosity fraction L(r)/L_total overlaid.
+**Q1.** How do M-dwarf stars establish and maintain the internal temperatures, densities, and pressures necessary for sustained nuclear fusion?
 
-### Q2. What is the power density, and why is it so low?
+**Q2.** How do stellar mass, radial position, and convection influence the spatial distribution of nuclear energy generation, particularly across the fully convective boundary?
 
-The solar center generates roughly 276 W/m^3. A human body runs at roughly 1400 W/m^3. The Sun is luminous because it is enormous, not because its core is intense.
+### II. Nuclear and particle physics
 
-M dwarf central temperatures are well below solar, so the pp rate is lower and the power density is smaller still. The result gets stronger, not weaker.
+**Q3.** How do local temperature, density, and particle velocity distributions determine proton–proton fusion reaction rates?
 
-**Deliverable:** central and volume-averaged power density, total reaction rate per unit time, for both the solar validation case and the M-dwarf runs.
+**Q4.** How do quantum tunneling, electron screening, and the weak interaction influence the probability of successful proton–proton fusion?
 
-### Q3. How does the burning profile change across the convective boundary?
+### III. Statistical and collective behavior
 
-Below roughly 0.35 solar masses, M dwarfs are fully convective top to bottom. Above it, they develop a radiative core with a convective envelope. There is a sharp qualitative structural change in that range and the burning profile looks different on either side of it.
+**Q5.** How do individually rare, probabilistic nuclear reactions collectively produce stable stellar energy generation over astronomical timescales?
 
-**Deliverable:** a mass sweep across roughly 0.2 to 0.6 solar masses showing the transition, with eps(r), T(r) and the convective zone boundaries plotted per model.
+### IV. Exploratory quantum mechanics
 
----
+**Q6 — EXPLORATORY ONLY; NOT REQUIRED FOR THESIS COMPLETION.** How might quantum wave-packet descriptions, interference, and coherence contribute to our understanding of proton–proton encounters, and under what conditions could these effects influence fusion probabilities?
 
-## 4. Physical premises
+Q6 is a literature-led theoretical extension; optionally it may include a small, illustrative 1D toy model. It **must not** become a simulation of the stellar plasma's many-body wavefunction or a claim that coherent wave packets govern stellar reaction rates. Negative or negligible coherence effects are valid conclusions.
 
-These justify the interpretation of the output. They are facts about stars, not about the code.
+## 4. Stellar sample and validation
 
-**P1. The interior is not uniform in the general case.** Temperature and density fall steeply with radius. Near solar conditions the pp-chain rate scales approximately as rho^2 T^4, so squaring a factor of several in density and raising a factor of ~2 in temperature to the fourth power puts the volumetric burn rate near the core boundary two to three orders of magnitude below its central value. The radial profile is the subject, not a detail to be averaged away.
+- **Primary sample:** Main-sequence M dwarfs, approximately **0.2–0.6 solar masses**.
+- **Transition of interest:** Near **0.35 solar masses**, where models transition from fully convective interiors to stars with radiative cores and convective envelopes; the exact boundary depends on model physics and composition.
+- **Validation:** One **1 solar-mass** model, checked against suitable published solar reference values.
+- **Comparison rule:** Use comparable evolutionary states for mass sweeps (e.g., fixed central hydrogen fraction or a justified age), and document that choice.
 
-**P2. Particles do not orbit; they collide constantly.** The ion-ion Coulomb mean free path in a stellar core is on the order of 1e-10 m. A proton at thermal speed suffers an encounter roughly every 1e-16 s. Against a mean waiting time of billions of years for a given proton to fuse, that is upward of 1e30 encounters before one succeeds. The plasma is collisionally locked into local thermodynamic equilibrium with a Maxwell-Boltzmann velocity distribution. Individual trajectories carry no physical meaning. The correct object is a thermally averaged reaction rate against a local Maxwellian, which is what MESA computes.
+Fully convective does **not** mean uniform temperature, density, or fusion rate. Convection mixes composition efficiently while nuclear burning remains more centrally concentrated.
 
-**P3. Gravity acts through pressure, not through steering.** Gravity does not aim particles at each other. It compresses the gas; compression sets local T and rho; T and rho set the reaction rate. The mediating relation is hydrostatic equilibrium, dP/dr = -G m(r) rho(r) / r^2. Note the density factor; it is easy to drop and the expression is dimensionally wrong without it.
+The project focuses on main-sequence M dwarfs, **not red-giant evolution**.
 
-**P4. The barrier is Coulomb repulsion, defeated by tunneling, and the p+p bottleneck is the weak interaction.** Fusion draws from a narrow window far out on the Maxwell tail (the Gamow peak, near 5.9 keV at solar central conditions against kT of about 1.35 keV). Two protons cannot bind: the diproton is unbound. The reaction only completes if one proton converts to a neutron via the weak interaction during the encounter. That is why p+p is slow enough to give stars billion-year lifetimes. Magnetic fields play no meaningful role in core energetics.
+## 5. Physical framework
 
-**P5. M dwarfs below roughly 0.35 solar masses are fully convective.** Convection mixes the entire star, so composition stays close to uniform and hydrogen is continuously replenished in the burning region rather than depleting locally. This is the one regime where the naive "uniform interior" picture is approximately correct, and it is worth drawing out explicitly in the thesis.
+### Stellar structure
 
-**P6. M dwarfs do not become red giants.** Low-mass M dwarf main-sequence lifetimes exceed the current age of the universe, so none has ever left the main sequence. Forward-in-time modeling is possible but is modeling something that has never happened. Say so plainly rather than implying observational support.
+Hydrostatic equilibrium relates local pressure to overlying gravity:
 
----
+\[
+\frac{dP}{dr}=-\frac{Gm(r)\rho(r)}{r^2}.
+\]
 
-## 5. Setup (the blocking task)
+MESA provides profiles such as \(T(r)\), \(\rho(r)\), composition, convection indicators, and nuclear energy generation.
 
-Platform is macOS.
+### Radial energy generation
 
-1. `xcode-select --install` if not already done.
-2. Download the MESA SDK matching the chip (Apple Silicon and Intel are different builds; grabbing the wrong one is the most common wasted hour).
-3. Set `MESASDK_ROOT`, source `mesasdk_init.sh`, set `MESA_DIR`, and export `SDKROOT=$(xcrun --sdk macosx --show-sdk-path)`.
-4. `cd $MESA_DIR && ./install`
+Let \(\epsilon_{\mathrm{nuc}}(r)\) denote nuclear energy generation **per unit mass**. Then the local volumetric power density is
 
-Minimum requirements: macOS or Linux, 64-bit, 8 GB RAM, 20 GB free disk.
+\[
+q(r)=\rho(r)\epsilon_{\mathrm{nuc}}(r),
+\]
 
-**Two known snags:**
+and the nuclear luminosity produced per radial interval is
 
-- **Gatekeeper quarantine.** macOS flags the downloaded SDK and the compile fails with errors that look like compiler problems but are not. Clear the quarantine attribute on the SDK directory. If `./install` dies early complaining about an unverified or damaged binary, this is it.
-- **Shell profile.** Do not source `mesasdk_init.sh` permanently in `.zshrc`. The SDK's `gcc` will shadow the system one for every other project. Put the init in a small script sourced only when working on redsun.
+\[
+\frac{dL_{\mathrm{nuc}}}{dr}=4\pi r^2\rho(r)\epsilon_{\mathrm{nuc}}(r).
+\]
 
-**Fallback if the install fails hard:** MESA-Web (mesa-web.asu.edu) runs models on their hardware with no install. More limited, and the project is mid-transfer to new hosting, so treat it as a backup rather than the plan. It means an install failure cannot kill the thesis.
+Distinguish the **local peak** in \(q(r)\) from the **shell-integrated peak** in \(dL_{\mathrm{nuc}}/dr\). Compute enclosed nuclear luminosity by integrating the latter. Do not conflate nuclear production with transported total luminosity when gravitational energy terms matter.
 
----
+### Microscopic reaction rates
 
-## 6. Build order
+The thermal average of the reaction cross section is
 
-Each step is done when its stated condition is met. Do not skip ahead.
+\[
+\langle \sigma v\rangle=\int_0^\infty \sigma(v)\,v\,f_{\mathrm{rel}}(v;T)\,dv.
+\]
 
-1. **Compile MESA.** Done when `./install` prints its success message.
-2. **Run an unmodified test case.** `$MESA_DIR/star/test_suite/1M_pre_ms_to_wd`. Do not touch the inlist. Done when profile files appear in `LOGS/`.
-3. **Read one profile file in Python.** Use `mesa_reader`. Confirm the expected columns exist (`eps_nuc`, `logT`, `logRho`, `mass`, `radius`, and the `pp` / `cno` rate columns; check `profile_columns.list` for what is actually being written).
-4. **Produce the Q1 figure for the solar case.** eps(r) and dL/dr on shared axes. Confirm the shell peak appears near 0.1 solar radii. This is the first real result and the first proof the pipeline works end to end.
-5. **Validate.** Compare central temperature, central density, luminosity and radius against the Standard Solar Model (Bahcall, Serenelli and Basu 2005; the BS05(OP) model with Grevesse and Sauval abundances is the preferred one). State agreement as explicit percentages, never as "good agreement." Cross-check total reaction rate against the measured solar neutrino flux at Earth (about 6.5e10 per cm^2 per s), since each pp reaction emits exactly one neutrino. This is a genuinely independent check.
-6. **Switch to M dwarfs.** Change the initial mass in the inlist. Start with a single 0.3 solar-mass run.
-7. **Mass sweep.** Roughly 0.2 to 0.6 solar masses. Capture the convective transition.
-8. **Controlled experiments** (optional, in priority order): toggle electron screening off and rerun to show the effect on central temperature and lifetime; plot pp and CNO contributions against temperature to show the crossover near 17 to 18 MK; vary the pp S-factor within its published uncertainty as a rate sensitivity study.
+For two identical proton reactants,
 
----
+\[
+r_{pp}=\frac{1}{2}n_p^2\langle \sigma v\rangle,
+\]
 
-## 7. Repo conventions
+with screening corrections applied consistently with the chosen reaction-rate treatment.
 
-Nothing is fixed yet. Suggested layout:
+The initial proton–proton reaction is
 
-```
+\[
+p+p\rightarrow {}^2\mathrm{H}+e^++\nu_e.
+\]
+
+The reaction is rare not just because of Coulomb repulsion and tunneling but because forming deuterium requires a weak-interaction transition. The average waiting time for a particular proton to fuse is not the time between its electromagnetic encounters.
+
+### Statistical interpretation
+
+Individual nuclear reactions are probabilistic; the aggregate behavior of vast numbers of particles is statistically predictable. A Maxwellian thermal treatment and local thermodynamic conditions are the baseline, not a coherent, star-wide wave-packet model.
+
+## 6. Required deliverables
+
+1. **Validated solar reference run.** Record MESA version, model configuration, central conditions, radius and luminosity, plus quantitative deviations from published references.
+2. **M-dwarf radial profiles.** Plot temperature, density, energy generation per mass, volumetric power density, \(dL_{\mathrm{nuc}}/dr\), and enclosed nuclear luminosity fraction.
+3. **Mass sweep.** Compare several models from approximately 0.2 to 0.6 solar masses, including convection-zone boundaries and a justified comparison epoch.
+4. **Nuclear-rate analysis.** Examine how local density, temperature, and composition map to pp-chain reaction rates. Where possible, isolate and compare screening corrections without double-counting those already present in MESA.
+5. **Integrated interpretation.** Explain how rare microscopic events produce sustained, macroscopic energy generation and how the radial burning profile responds to structure.
+
+**Optional, only after all required deliverables work:** a lightweight, idealized 1D wave-packet/tunneling visualization and/or literature critique for Q6. Neither is evidence of collective stellar coherence.
+
+## 7. Laptop-first computational strategy
+
+The research must remain feasible on a personal laptop.
+
+- Use **1D MESA models** rather than 3D hydrodynamics or particle tracking.
+- Begin with **one solar validation model** and **one 0.3-solar-mass model** before launching a sweep.
+- Use a **small, staged mass grid** (for example 0.20, 0.30, 0.34, 0.36, 0.45, 0.60 solar masses), refining only if necessary.
+- Run simulations **sequentially**, and limit output cadence to the profiles required for analysis.
+- Use **NumPy, SciPy, Matplotlib, and mesa_reader** for local post-processing.
+- Perform reaction-rate integrals on modest precomputed temperature/density grids; interpolate for visualization rather than recomputing every integral.
+- Prefer **analytic estimates and published rate prescriptions** over full Schrödinger collision solvers.
+- If an exploratory quantum example is attempted, use only a **small 1D model** with explicit limitations. No large Hilbert spaces, 3D quantum wavefunction propagation, or GPU dependence.
+- Track wall time, memory footprint, and output disk usage. Reduce resolution or sweep size before increasing computational complexity.
+- Use documented or advisor-approved remote resources only as a fallback, not as a prerequisite.
+
+**Hardware policy:** No core thesis result may depend on a cluster, paid cloud compute, specialized GPU, or following individual particles.
+
+## 8. Build order and completion gates
+
+1. **Install MESA / SDK.** Record environment and toolchain versions; confirm test-suite compilation and installation.
+2. **Run an unmodified MESA test case.** Confirm usable history and profile outputs.
+3. **Read one profile in Python.** Inspect available column names and units rather than assuming them.
+4. **Generate the first solar figure.** Plot \(q(r)\), \(dL_{\mathrm{nuc}}/dr\), and integrated nuclear luminosity fraction.
+5. **Validate the solar model.** Report explicit percentage differences; ensure the model's age, composition, and assumptions are comparable to the reference.
+6. **Run a 0.3-solar-mass main-sequence case.** Confirm stellar structure and nuclear-rate outputs.
+7. **Complete the mass sweep.** Record convection boundaries and match evolutionary states.
+8. **Add nuclear-rate sensitivity analysis.** Test a narrow, defensible parameter set; check screening treatment.
+9. **Write results, limitations, and discussion.**
+10. **Only then assess Q6.** If time, hardware, or physical justification is insufficient, document them as future work and stop.
+
+**Stop rule:** Exploratory tasks must never delay validation, essential profiles, or thesis writing.
+
+## 9. Methods and reproducibility
+
+The final methods section must state:
+
+- MESA release and SDK/toolchain versions.
+- Initial mass, composition/metallicity, model age or central hydrogen fraction, stopping conditions, mesh and timestep controls, and output cadence.
+- Which default physics choices were kept and which were changed.
+- The definition and units of every reported quantity, especially `eps_nuc` and volumetric power density.
+- How radial shell rates were calculated and integrated.
+- Which nuclear reaction rates and screening treatments were used.
+- Convergence and sensitivity checks appropriate to laptop resources.
+- Figure-generation commands and reproducible input files.
+
+Commit configuration files and analysis scripts. Exclude large MESA `LOGS/` and `photos/` directories from Git, but retain compact derived tables and the metadata necessary to regenerate figures.
+
+## 10. Suggested repository structure
+
+```text
 redsun/
-  PLAN.md           this file
-  inlists/          MESA inlists, one directory per run, named by mass
-  analysis/         Python. Reads LOGS/, produces figures
-  figures/          Generated output. Do not hand-edit
-  data/             Reference data (BS05 tables for validation)
-  thesis/           Prose draft
+  README.md
+  inlists/           # MESA configurations, by mass and experiment
+  analysis/          # Python readers, rate calculations, figures
+  data/              # Small derived/reference datasets
+  figures/           # Generated figures; never edit by hand
+  thesis/            # Draft chapters and bibliography
+  exploratory/       # Optional wave-packet notes/toy models only
 ```
 
-MESA output directories (`LOGS/`, `photos/`) are large. Add them to `.gitignore`. Commit inlists, not output.
+## 11. Literature and reference starting points
 
-Every run must be reproducible from a committed inlist. If a figure cannot be regenerated from what is in the repo, it does not count.
+- MESA instrument papers (Paxton et al.) and [MESA documentation](https://docs.mesastar.org/).
+- Bahcall, Serenelli & Basu (2005), Standard Solar Model results for validation.
+- Adelberger et al. (2011), *Solar fusion cross sections II*.
+- Acharya et al. (2025), *Solar fusion III: New data and theory for hydrogen-burning stars*.
+- Kippenhahn & Weigert, *Stellar Structure and Evolution*.
+- Christensen-Dalsgaard, *Solar structure and evolution*.
 
----
+Verify exact bibliography metadata and reference-model compatibility before submission.
 
-## 8. Thesis draft status
+## 12. Instructions for contributors and coding agents
 
-A partial prose draft exists. It was written against the earlier solar-type scope and has known defects:
+- Preserve the central M-dwarf fusion-profile thesis; **do not quietly convert it into an advanced quantum-computing project**.
+- Do not reintroduce a custom stellar structure solver or full particle simulation.
+- Treat **Q6 as explicitly exploratory and optional**, not core claims or milestones.
+- Do not confuse quantum tunneling with guaranteed fusion, or particle encounters with successful nuclear reactions.
+- Do not call a fully convective star physically uniform.
+- Label assumptions, calculations, measured/model outputs, and speculative ideas separately.
+- Prioritize the next blocking executable milestone over more planning.
+- All required experiments must run within a personal laptop's practical limits.
+- Report numerical validation quantitatively rather than using vague statements such as “good agreement.”
 
-- The abstract claims the thesis develops a 1D hydrostatic model and couples the four structure equations. **This is now false.** MESA does that. Rewrite the methods sentence. The structure-equation exposition is good and should move into the body as a description of what MESA solves.
-- Most specific numbers in the draft are solar (15.7 MK, 5.9 keV Gamow peak, 276 W/m^3, the rho^2 T^4 scaling). They stay only in the validation section. M-dwarf numbers must come from our own models.
-- The title refers to a "solar-type" core and is no longer accurate. Leave it as a placeholder; retitle once there are results to name. Candidates point at the convective structure rather than at the subject.
-- A citation to Khalid et al. on charged compact stars in f(R,T) gravity is irrelevant to main-sequence stellar structure. Cut it.
-- The hydrostatic equation is written without the density factor. Fix.
-- The prose says tunneling lets the strong force bind two protons. Add the weak-interaction step (see P4). This is the actual answer to why fusion is slow and it is currently missing.
-- The tunneling description says the proton "can exist within the coulomb barrier." Reword to transmission probability rather than existence inside the barrier.
-- The source list is written in second person as notes to self. Rewrite as a real bibliography.
-
-**A methods section does not exist yet and is now required.** It must state the MESA version, the inlist settings (mass, metallicity, stopping condition, output cadence), which physics options were left at default, and which were deliberately changed. Without it the work is unreproducible and a reader cannot tell what we did versus what MESA did.
-
----
-
-## 9. References
-
-- Acharya et al. (2025), "Solar fusion III: New data and theory for hydrogen-burning stars," Rev. Mod. Phys. 97. DOI 10.1103/8lm7-gs18. Current S-factor evaluation; also covers electron screening and opacities. Primary nuclear-physics reference.
-- Adelberger et al. (2011), "Solar fusion cross sections II," Rev. Mod. Phys. 83, 195. Prior decadal evaluation. Cite alongside SF III, not instead of it.
-- Bahcall, Serenelli and Basu (2005). Standard Solar Model, validation target. Tables at sns.ias.edu/~jnb/SNdata/
-- Kippenhahn and Weigert, *Stellar Structure and Evolution*. Standard reference for the four structure equations.
-- Christensen-Dalsgaard (2021), "Solar structure and evolution," Living Reviews in Solar Physics. Modern review, good for the literature section.
-- MESA instrument papers (Paxton et al., multiple). Required citation for using the code.
-- MESA docs: https://docs.mesastar.org/en/26.4.1/
-
----
-
-## 10. Standing notes for an agent working in this repo
-
-- Do not propose writing a stellar structure solver. That scope was deliberately cut.
-- Do not propose N-body or particle-level simulation. See P2.
-- Do not reintroduce the red giant phase. M dwarfs do not have one. See P6.
-- Prefer finishing the blocking task over planning further ahead. This project has repeatedly re-scoped instead of running a model.
-- State validation results as percentages, not adjectives.
+**Definition of success:** A reproducible, physically defensible undergraduate thesis that explains how M-dwarf stellar structure shapes local nuclear fusion rates and how those local rates yield sustained stellar power—without requiring high-performance computing.

@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Three Stars Cut Open</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* VOICE: a lab notebook for a thesis: precise, calm, every number traceable to a model file.
+   IDEA: an instrument bench: three specimens on the bench, each also on its own slide.
+   PICTURE: the cut-open stars themselves, coloured by the chosen quantity.
+   COLOUR and TYPE: cool slate neutrals; each star keeps one identity colour (amber, red, ice blue); colormap only on the specimens.
+   LAYOUT: tabs, then stage + control rail, then tables and charts at full width; stacks under 900px. */
+:root {
+  --bg: #f2f3f6; --surface: #ffffff; --fg: #171b24; --muted: #5a6274; --line: #d8dce4; --stage: #e3e6ec;
+  --sun: #b86a00; --mdw: #c0352b; --wd: #4b63b8;
+  --ok-bg: #e3f3e8; --ok-fg: #1d6b3a; --bad-bg: #fbe5e2; --bad-fg: #9b2b1f; --info-bg: #e8ecf6; --info-fg: #34457a;
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1016; --surface: #151922; --fg: #e7e9ef; --muted: #98a0b2; --line: #283040; --stage: #07090d;
+    --sun: #f2a64a; --mdw: #ff6f61; --wd: #9fb3ff;
+    --ok-bg: #12301d; --ok-fg: #8fe0a9; --bad-bg: #3a1714; --bad-fg: #ffb0a6; --info-bg: #1a2238; --info-fg: #b6c4f2;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1016; --surface: #151922; --fg: #e7e9ef; --muted: #98a0b2; --line: #283040; --stage: #07090d;
+  --sun: #f2a64a; --mdw: #ff6f61; --wd: #9fb3ff;
+  --ok-bg: #12301d; --ok-fg: #8fe0a9; --bad-bg: #3a1714; --bad-fg: #ffb0a6; --info-bg: #1a2238; --info-fg: #b6c4f2;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 var(--font-body); overflow-x: clip; }
+.wrap {
+  max-width: 1320px; margin: 0 auto; display: grid; gap: 20px;
+  padding-block: 22px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+header { display: grid; gap: 6px; }
+h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(24px, 3.4vw, 34px); line-height: 1.1; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-weight: 600; font-size: 19px; margin: 0; }
+.lede { margin: 0; color: var(--muted); max-width: 75ch; }
+
+nav.tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+nav.tabs a {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--fg); text-decoration: none; font-weight: 500;
+}
+nav.tabs a[aria-current="page"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+nav.tabs a:focus-visible { outline: 2px solid var(--wd); outline-offset: 2px; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.dot.sun { background: var(--sun); } .dot.mdw { background: var(--mdw); } .dot.wd { background: var(--wd); }
+
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 18px; align-items: start; }
+@media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.stage { position: relative; height: clamp(360px, 64vh, 680px); background: var(--stage); border-radius: 12px; overflow: hidden; }
+#view { position: absolute; inset: 0; }
+#view canvas { display: block; outline: none; }
+.tag { position: absolute; pointer-events: none; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+  background: var(--surface); border: 1px solid var(--line); transform: translate(-50%, 0); white-space: nowrap; }
+.hint { position: absolute; left: 12px; bottom: 10px; font-size: 12px; color: var(--muted); pointer-events: none; }
+#tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  padding: 4px 8px; font: 12px var(--font-mono); white-space: nowrap; transform: translate(12px, -50%); }
+#fail { padding: 24px; color: var(--muted); }
+
+.rail { display: grid; gap: 16px; }
+.label { font-size: 12px; font-weight: 600; color: var(--muted); margin: 0; }
+.seg { display: grid; gap: 4px; padding: 4px; margin: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.seg.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.seg legend { padding: 0; grid-column: 1 / -1; margin-bottom: 4px; }
+.seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.seg label { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 36px; padding: 4px 6px;
+  border-radius: 7px; cursor: pointer; font-weight: 500; font-size: 13.5px; color: var(--muted); }
+.seg label:hover { color: var(--fg); }
+.seg input:checked + label { background: var(--fg); color: var(--bg); }
+.seg input:focus-visible + label { outline: 2px solid var(--wd); outline-offset: 1px; }
+.seg input:disabled + label { opacity: .4; cursor: default; }
+
+.cbar { display: grid; gap: 3px; }
+.cbar canvas { width: 100%; height: 12px; display: block; border-radius: 3px; }
+.cbar .who { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.ticks { position: relative; height: 16px; font: 11px var(--font-mono); color: var(--muted); }
+.ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.ticks span.first { transform: none; } .ticks span.last { transform: translateX(-100%); }
+.note { margin: 0; font-size: 13px; color: var(--muted); }
+.check { display: flex; gap: 8px; align-items: center; cursor: pointer; font-size: 13.5px; min-height: 32px; }
+.check input { width: 18px; height: 18px; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: grid; gap: 12px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 7px 14px 7px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+thead th { font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+tbody th { font-weight: 500; color: var(--muted); }
+td.n { font: 13px var(--font-mono); white-space: nowrap; }
+td.on, th.on { color: var(--fg); font-weight: 600; }
+tr.group th { padding-top: 16px; font-size: 12px; color: var(--fg); font-weight: 600; border-bottom-color: var(--fg); }
+.cmp { min-width: 620px; }
+
+.two-col { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 900px) { .two-col { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 901px) { .sticky { position: sticky; top: 16px; } }
+#cmpChart { width: 100%; height: 240px; display: block; cursor: crosshair; touch-action: pan-y; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+
+.minis { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+.mini { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 10px 6px; display: grid; gap: 4px;
+  cursor: pointer; text-align: left; font: inherit; color: inherit; }
+.mini:hover { border-color: var(--muted); }
+.mini.on { border-color: var(--fg); box-shadow: inset 0 0 0 1px var(--fg); }
+.mini:focus-visible { outline: 2px solid var(--wd); outline-offset: 2px; }
+.mini .t { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; }
+.mini .v { font: 12px var(--font-mono); color: var(--muted); white-space: nowrap; }
+.mini canvas { width: 100%; height: 70px; display: block; }
+
+.checks { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.checks li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; font-size: 14px; }
+.pill { font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+.pill.ok { background: var(--ok-bg); color: var(--ok-fg); } .pill.bad { background: var(--bad-bg); color: var(--bad-fg); }
+.pill.info { background: var(--info-bg); color: var(--info-fg); }
+.checks small { display: block; color: var(--muted); font-size: 12.5px; }
+.about { margin: 0; color: var(--muted); font-size: 14px; max-width: 75ch; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="title">Three stars, cut open</h1>
+    <p class="lede" id="lede"></p>
+  </header>
+
+  <nav class="tabs" aria-label="Views">
+    <a href="#compare" data-view="compare">All three</a>
+    <a href="#sun" data-view="sun"><span class="dot sun"></span>Sun</a>
+    <a href="#red-dwarf" data-view="mdw"><span class="dot mdw"></span>Red dwarf</a>
+    <a href="#white-dwarf" data-view="wd"><span class="dot wd"></span>White dwarf</a>
+  </nav>
+
+  <main class="grid">
+    <section class="stage" aria-label="3D cutaway view">
+      <div id="view"></div>
+      <div class="tag" id="tag-sun" style="color: var(--sun)">Sun</div>
+      <div class="tag" id="tag-mdw" style="color: var(--mdw)">Red dwarf</div>
+      <div class="tag" id="tag-wd" style="color: var(--wd)">White dwarf</div>
+      <div id="tip" hidden></div>
+      <div class="hint">Drag to rotate · scroll or pinch to zoom · point at a cut face to probe</div>
+    </section>
+
+    <aside class="rail">
+      <fieldset class="seg two" id="qsel"><legend class="label">Colour by</legend></fieldset>
+
+      <fieldset class="seg two" id="msel">
+        <legend class="label">Colour scale</legend>
+        <input type="radio" name="m" id="m-shared" value="shared"><label for="m-shared">Same for all</label>
+        <input type="radio" name="m" id="m-own" value="own"><label for="m-own">Each star's own</label>
+      </fieldset>
+
+      <fieldset class="seg two" id="ssel">
+        <legend class="label">Size</legend>
+        <input type="radio" name="s" id="s-true" value="true"><label for="s-true">True scale</label>
+        <input type="radio" name="s" id="s-same" value="same" checked><label for="s-same">Same size</label>
+      </fieldset>
+
+      <fieldset class="seg two" id="vsel">
+        <legend class="label">Sun model</legend>
+        <input type="radio" name="v" id="v-matched" value="matched" checked><label for="v-matched">Matched atmosphere</label>
+        <input type="radio" name="v" id="v-validated" value="validated"><label for="v-validated">Validated</label>
+      </fieldset>
+
+      <div class="rail" style="gap:8px">
+        <p class="label" id="cbar-title"></p>
+        <div id="bars" class="rail" style="gap:8px"></div>
+        <p class="note" id="qnote"></p>
+      </div>
+
+      <label class="check"><input type="checkbox" id="markers" checked> Show rings for zone boundaries and fusion</label>
+      <p class="note" id="ringnote"></p>
+    </aside>
+  </main>
+
+  <!-- ALL THREE -->
+  <section id="v-compare" class="rail" style="gap:18px">
+    <div class="two-col">
+      <div class="card">
+        <h2 id="cmp-chart-title"></h2>
+        <canvas id="cmpChart" aria-label="Selected quantity against radius for all three stars"></canvas>
+        <div class="legend"><span><span class="dot sun"></span>Sun</span><span><span class="dot mdw"></span>Red dwarf</span><span><span class="dot wd"></span>White dwarf</span><span>x: fraction of each star's own radius</span></div>
+      </div>
+      <div class="card">
+        <h2>At the probe</h2>
+        <p class="note" id="cmp-where"></p>
+        <div class="scroll"><table id="cmp-probe"></table></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>All stellar parameters</h2>
+      <div class="scroll"><table class="cmp" id="cmp-params"></table></div>
+    </div>
+  </section>
+
+  <!-- ONE STAR -->
+  <section id="v-single" class="rail" style="gap:18px" hidden>
+    <div class="card">
+      <h2>Every quantity, centre to surface</h2>
+      <p class="note" id="single-where"></p>
+      <div class="minis" id="minis"></div>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <h2>Stellar parameters</h2>
+        <div class="scroll"><table id="single-params"></table></div>
+      </div>
+      <div class="card sticky">
+        <h2>How valid is this model?</h2>
+        <ul class="checks" id="checks"></ul>
+        <p class="about" id="about"></p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script id="d-sun-matched" type="application/json">__SUN_MATCHED__</script>
+<script id="d-sun-validated" type="application/json">__SUN_VALIDATED__</script>
+<script id="d-mdw" type="application/json">__MDW__</script>
+<script id="d-wd" type="application/json">__WD__</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const $ = id => document.getElementById(id);
+  const clamp01 = v => Math.min(1, Math.max(0, v));
+  const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+  const pow10 = e => '10' + String(e).split('').map(c => SUP[c]).join('');
+  function sci(v, d = 3) {
+    if (v == null || !isFinite(v)) return '–';
+    if (v === 0) return '0';
+    const e = Math.floor(Math.log10(Math.abs(v)));
+    if (e >= -2 && e < 5) return (+v.toPrecision(d)).toLocaleString('en-US', { maximumSignificantDigits: d });
+    return (v / Math.pow(10, e)).toFixed(d - 1) + '×' + pow10(e);
+  }
+  const pct = v => (v * 100).toFixed(v < 0.001 ? 3 : v < 0.1 ? 2 : 1) + '%';
+  const STOPS = [[0, [0, 0, 4]], [.13, [27, 12, 65]], [.25, [74, 12, 107]], [.38, [120, 28, 109]],
+    [.5, [165, 44, 96]], [.63, [207, 68, 70]], [.75, [237, 105, 37]], [.88, [251, 155, 6]], [1, [252, 255, 164]]];
+  function cmap(t) {
+    t = clamp01(t);
+    for (let i = 1; i < STOPS.length; i++) if (t <= STOPS[i][0]) {
+      const [t0, c0] = STOPS[i - 1], [t1, c1] = STOPS[i], u = (t - t0) / (t1 - t0);
+      return c0.map((c, k) => c + (c1[k] - c0[k]) * u);
+    }
+    return STOPS[STOPS.length - 1][1];
+  }
+  const rgb = c => `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`;
+
+  // ---------- quantities ----------
+  const TR = { log: v => Math.log10(Math.max(v, 1e-300)), lin: v => v, asinh: v => Math.asinh(v) };
+  const Q = {
+    T:     { name: 'Temperature', unit: 'K', tr: 'log', fmt: v => sci(v) + ' K', note: 'Log scale. Fusion rates climb steeply with temperature.' },
+    rho:   { name: 'Density', unit: 'g/cm³', tr: 'log', fmt: v => sci(v) + ' g/cm³', note: 'Log scale. Water is 1 g/cm³.' },
+    P:     { name: 'Pressure', unit: 'dyn/cm²', tr: 'log', fmt: v => sci(v) + ' dyn/cm²', note: 'Log scale. Pressure rises inward to hold up the weight above (hydrostatic equilibrium). Sea-level air is about 10⁶ dyn/cm².' },
+    q:     { name: 'Fusion power', unit: 'W/m³', tr: 'lin', zero: true, fmt: v => sci(v) + ' W/m³', note: 'Linear scale. Power released by fusion per cubic metre.' },
+    Lfrac: { name: 'Energy flow', unit: 'L(r) ÷ L', tr: 'lin', fixed: [0, 1], fmt: v => v.toFixed(3), note: 'Share of the star\'s light already flowing outward at each radius. It reaches 1 at the surface. In the white dwarf it comes from stored heat, not fusion.' },
+    X:     { name: 'Hydrogen', unit: 'mass fraction', tr: 'lin', fixed: [0, 1], fmt: v => v.toFixed(3), note: 'Share of the mass that is hydrogen.' },
+    Y:     { name: 'Helium', unit: 'mass fraction', tr: 'lin', fixed: [0, 1], fmt: v => v.toFixed(3), note: 'Share of the mass that is helium.' },
+    CO:    { name: 'Carbon + oxygen', unit: 'mass fraction', tr: 'lin', fixed: [0, 1], fmt: v => v.toFixed(3), note: 'Share of the mass that is carbon or oxygen: the ash of helium burning, which the white dwarf is made of.' },
+    eta:   { name: 'Degeneracy η', unit: 'η', tr: 'asinh', fmt: v => sci(v), note: 'Negative: ordinary hot gas. Above about 1: electrons are packed so tightly that quantum (degeneracy) pressure takes over. The scale is compressed so −1.5 and 3,700 fit on one bar.' },
+    kap:   { name: 'Opacity', unit: 'cm²/g', tr: 'log', fmt: v => sci(v) + ' cm²/g', note: 'Log scale. How strongly the gas blocks the flow of energy. High opacity pushes a layer toward convection.' }
+  };
+  const QKEYS = Object.keys(Q);
+
+  // ---------- data ----------
+  const RAW = {
+    matched: JSON.parse($('d-sun-matched').textContent),
+    validated: JSON.parse($('d-sun-validated').textContent),
+    mdw: JSON.parse($('d-mdw').textContent),
+    wd: JSON.parse($('d-wd').textContent)
+  };
+  const STARS = [
+    { key: 'sun', name: 'Sun', hash: 'sun', shell: 0xe0893a, emissive: 0x2a0e00 },
+    { key: 'mdw', name: 'Red dwarf', hash: 'red-dwarf', shell: 0xc8452e, emissive: 0x2a0800 },
+    { key: 'wd', name: 'White dwarf', hash: 'white-dwarf', shell: 0xdfe6ff, emissive: 0x1a1f33 }
+  ];
+  const BY = Object.fromEntries(STARS.map(s => [s.key, s]));
+
+  function bind(s, D) {
+    s.D = D; s.M = D.meta; s.N = D.r.length; s.R = D.meta.R;
+    s.interp = (k, f) => { const a = D[k], x = clamp01(f) * (s.N - 1), i = Math.floor(x), j = Math.min(i + 1, s.N - 1), t = x - i; return a[i] * (1 - t) + a[j] * t; };
+    s.convAt = f => { const z = s.M.zones.find(z => f * s.R <= z[1] + 1e-9); return z ? z[2] : s.M.zones[s.M.zones.length - 1][2]; };
+    s.tv = {};
+    for (const k of QKEYS) s.tv[k] = D[k].map(TR[Q[k].tr]);
+    s.fusing = s.M.r90 != null;
+  }
+
+  const state = { view: 'compare', q: 'T', cmpMode: 'shared', oneMode: 'own', size: 'same', sun: 'matched', probe: null, markers: true };
+  try { const s = JSON.parse(localStorage.getItem('three-stars') || '{}'); if (Q[s.q]) state.q = s.q; if (s.sun === 'validated') state.sun = 'validated'; } catch (e) {}
+  const save = () => { try { localStorage.setItem('three-stars', JSON.stringify({ q: state.q, sun: state.sun })); } catch (e) {} };
+  bind(BY.sun, RAW[state.sun]); bind(BY.mdw, RAW.mdw); bind(BY.wd, RAW.wd);
+
+  const visible = () => state.view === 'compare' ? STARS : [BY[state.view]];
+  const mode = () => state.view === 'compare' ? state.cmpMode : state.oneMode;
+  function range(k, s) {
+    const q = Q[k];
+    if (q.fixed) return q.fixed;
+    const pool = mode() === 'shared' ? STARS : [s];
+    let lo = Math.min(...pool.map(p => Math.min(...p.tv[k]))), hi = Math.max(...pool.map(p => Math.max(...p.tv[k])));
+    if (q.zero) lo = 0;
+    if (hi - lo < 1e-9) { hi = lo + 1; }
+    return [lo, hi];
+  }
+  const normIdx = (s, k, i, rg) => (s.tv[k][i] - rg[0]) / (rg[1] - rg[0]);
+
+  function ticks(k, rg) {
+    const q = Q[k], [lo, hi] = rg, out = [];
+    if (q.tr === 'log') {
+      const a = Math.ceil(lo), z = Math.floor(hi), n = z - a, step = n > 10 ? 4 : n > 5 ? 2 : 1;
+      for (let e = a; e <= z; e += step) out.push([e, pow10(e)]);
+    } else if (q.tr === 'asinh') {
+      for (const v of [-10, -1, 0, 1, 10, 100, 1000, 10000]) { const t = Math.asinh(v); if (t >= lo - 1e-9 && t <= hi + 1e-9) out.push([t, v.toLocaleString('en-US')]); }
+    } else {
+      const raw = (hi - lo) / 4, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+      const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(m => m >= raw);
+      for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push([v, String(+v.toPrecision(3))]);
+    }
+    return out;
+  }
+
+  // ---------- controls ----------
+  $('qsel').insertAdjacentHTML('beforeend', QKEYS.map(k =>
+    `<input type="radio" name="q" id="q-${k}" value="${k}"><label for="q-${k}">${Q[k].name}</label>`).join(''));
+
+  // ---------- 3D ----------
+  const view = $('view');
+  const has3D = !!(window.THREE && THREE.OrbitControls);
+  let renderer, scene, camera, controls;
+  const U = has3D ? new THREE.Vector3(1, 0, -1).normalize() : null;
+  function arcPts(face) {
+    const pts = [];
+    for (let k = 0; k <= 96; k++) {
+      const a = -Math.PI / 2 + Math.PI * k / 96;
+      pts.push(face === 0 ? new THREE.Vector3(Math.cos(a), Math.sin(a), 0) : new THREE.Vector3(0, Math.sin(a), Math.cos(a)));
+    }
+    return pts;
+  }
+  function arcs(parent, mat, dashed) {
+    const g = new THREE.Group();
+    for (const f of [0, 1]) { const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(arcPts(f)), mat); if (dashed) l.computeLineDistances(); g.add(l); }
+    parent.add(g); return g;
+  }
+  if (has3D) {
+    renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    renderer.localClippingEnabled = true;
+    view.appendChild(renderer.domElement);
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(35, 1, 0.002, 80);
+    controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    controls.enablePan = false; controls.minDistance = 0.05; controls.maxDistance = 30;
+    scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+    const sunLight = new THREE.DirectionalLight(0xffffff, 0.75); sunLight.position.set(3, 4, 5); scene.add(sunLight);
+    for (const s of STARS) {
+      s.group = new THREE.Group(); scene.add(s.group);
+      s.clip = [new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0), new THREE.Plane(new THREE.Vector3(0, 0, -1), 0)];
+      s.group.add(new THREE.Mesh(new THREE.SphereGeometry(1, 128, 96),
+        new THREE.MeshLambertMaterial({ color: s.shell, emissive: s.emissive, clippingPlanes: s.clip, clipIntersection: true })));
+      s.faces = [0, -Math.PI / 2].map(rot => {
+        const g = new THREE.RingGeometry(0, 1, 120, 320, -Math.PI / 2, Math.PI);
+        if (rot) g.rotateY(rot);
+        const pos = g.attributes.position, fr = new Float32Array(pos.count);
+        for (let i = 0; i < pos.count; i++) fr[i] = Math.hypot(pos.getX(i), pos.getY(i), pos.getZ(i));
+        g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(pos.count * 3), 3));
+        g.userData.fr = fr;
+        const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }));
+        m.userData.star = s; s.group.add(m); return m;
+      });
+      s.probeArc = arcs(s.group, new THREE.LineBasicMaterial({ color: 0x4fd1ff }), false); s.probeArc.visible = false;
+      s.rings = new THREE.Group(); s.group.add(s.rings);
+    }
+  } else {
+    view.innerHTML = '<p id="fail">The 3D view could not load (it needs an internet connection for its graphics library). The tables and charts below still work.</p>';
+  }
+
+  function buildRings(s) {
+    if (!has3D) return;
+    while (s.rings.children.length) s.rings.remove(s.rings.children[0]);
+    if (s.fusing) { const a = arcs(s.rings, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .9 }), false); a.scale.setScalar(s.M.r90 / s.R); }
+    for (const z of s.M.zones.slice(1)) {
+      const f = z[0] / s.R, m = new THREE.LineDashedMaterial({ color: 0xffffff, dashSize: 0.04, gapSize: 0.03, transparent: true, opacity: .9 });
+      m.scale = 1 / Math.max(f, 0.05);
+      const a = arcs(s.rings, m, true); a.scale.setScalar(f);
+    }
+    s.rings.visible = state.markers;
+  }
+  STARS.forEach(buildRings);
+
+  function layout() {
+    if (!has3D) return;
+    const vis = visible(), Rmax = Math.max(...vis.map(s => s.R));
+    for (const s of STARS) s.group.visible = vis.includes(s);
+    if (state.view !== 'compare') {
+      const s = vis[0]; s.vis = 1; s.group.position.set(0, 0, 0); s.group.scale.setScalar(1);
+    } else {
+      const sizes = vis.map(s => state.size === 'true' ? s.R / Rmax : 1), gap = 0.55;
+      const total = sizes.reduce((a, b) => a + 2 * b, 0) + gap * (vis.length - 1);
+      let x = -total / 2;
+      vis.forEach((s, i) => { s.vis = sizes[i]; x += sizes[i]; s.group.position.copy(U.clone().multiplyScalar(x)); s.group.scale.setScalar(sizes[i]); x += sizes[i] + gap; });
+    }
+    for (const s of STARS) { s.clip[0].constant = s.group.position.x; s.clip[1].constant = s.group.position.z; }
+  }
+  function frame() {
+    if (!has3D) return;
+    controls.target.set(0, 0, 0);
+    // fit the row of stars (half-width w, half-height 1) inside the view with a margin
+    const vis = visible(), w = state.view === 'compare' ? Math.abs(vis[0].group.position.dot(U)) + vis[0].vis : 1;
+    const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), tanH = tanV * camera.aspect;
+    const d = Math.max(w / tanH, 1 / tanV) * (state.view === 'compare' ? 1.18 : 1.4) + 1;
+    camera.position.copy(new THREE.Vector3(1, 0.62, 1).normalize().multiplyScalar(d));
+    controls.update();
+  }
+  function paint() {
+    if (!has3D) return;
+    for (const s of visible()) {
+      const rg = range(state.q, s), tr = TR[Q[state.q].tr];
+      for (const m of s.faces) {
+        const g = m.geometry, fr = g.userData.fr, col = g.attributes.color;
+        for (let i = 0; i < fr.length; i++) { const c = cmap((tr(s.interp(state.q, fr[i])) - rg[0]) / (rg[1] - rg[0])); col.setXYZ(i, c[0] / 255, c[1] / 255, c[2] / 255); }
+        col.needsUpdate = true;
+      }
+    }
+  }
+  function resize() {
+    if (!has3D) return;
+    const w = view.clientWidth, h = view.clientHeight;
+    renderer.setSize(w, h, false); renderer.domElement.style.width = w + 'px'; renderer.domElement.style.height = h + 'px';
+    camera.aspect = w / h; camera.updateProjectionMatrix();
+  }
+  function placeTags() {
+    const w = view.clientWidth, h = view.clientHeight, vis = visible();
+    for (const s of STARS) {
+      const el = $('tag-' + s.key);
+      if (!has3D || !vis.includes(s)) { el.hidden = true; continue; }
+      el.hidden = false;
+      const p = s.group.position.clone().add(new THREE.Vector3(0, -s.vis - 0.06, 0)).project(camera);
+      el.style.left = ((p.x + 1) / 2 * w) + 'px';
+      el.style.top = Math.min(h - 30, Math.max(4, (1 - p.y) / 2 * h)) + 'px';
+      el.textContent = state.view === 'compare' && state.size === 'true' && s.key === 'wd' ? 'White dwarf (a speck at true scale)' : s.name;
+    }
+  }
+  if (has3D) (function loop() { controls.update(); renderer.render(scene, camera); placeTags(); requestAnimationFrame(loop); })();
+
+  // ---------- probe ----------
+  function setProbe(f) {
+    state.probe = f;
+    if (has3D) for (const s of STARS) { s.probeArc.visible = f != null && f > 0.004; if (s.probeArc.visible) s.probeArc.scale.setScalar(f); }
+    renderReadouts(); drawCmpChart(); drawMinis();
+  }
+  const tip = $('tip');
+  if (has3D) {
+    const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+    renderer.domElement.addEventListener('pointermove', e => {
+      const b = renderer.domElement.getBoundingClientRect();
+      ndc.set(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1);
+      ray.setFromCamera(ndc, camera);
+      const hit = ray.intersectObjects(visible().flatMap(s => s.faces))[0];
+      if (!hit) { tip.hidden = true; return; }
+      const s = hit.object.userData.star, f = clamp01(hit.point.distanceTo(s.group.position) / s.vis);
+      setProbe(f);
+      tip.hidden = false;
+      tip.textContent = `${s.name} · ${Math.round(f * 100)}% out · ${Q[state.q].fmt(s.interp(state.q, f))}`;
+      tip.style.left = Math.min(e.clientX - b.left, b.width - 280) + 'px'; tip.style.top = (e.clientY - b.top) + 'px';
+    });
+    renderer.domElement.addEventListener('pointerleave', () => { tip.hidden = true; });
+  }
+
+  // ---------- colour bars ----------
+  function drawBars() {
+    const q = Q[state.q], vis = visible();
+    $('cbar-title').textContent = `${q.name} (${q.unit})`;
+    $('qnote').textContent = q.note + (mode() === 'own' && !q.fixed ? ' Each star is stretched to its own range, so equal colours no longer mean equal values.' : '');
+    const sets = mode() === 'shared' || q.fixed
+      ? [[state.view === 'compare' ? 'All three stars' : 'Same scale as all three', vis[0]]]
+      : vis.map(s => [s.name, s]);
+    $('bars').innerHTML = sets.map((_, i) => `<div class="cbar"><span class="who" id="bw${i}"></span><canvas id="bc${i}"></canvas><div class="ticks" id="bt${i}"></div></div>`).join('');
+    sets.forEach(([who, s], i) => {
+      $('bw' + i).innerHTML = (sets.length > 1 ? `<span class="dot ${s.key}"></span>` : '') + who;
+      const c = $('bc' + i), w = c.clientWidth, dpr = Math.min(devicePixelRatio || 1, 2);
+      if (!w) return;
+      c.width = w * dpr; c.height = 12 * dpr;
+      const x = c.getContext('2d');
+      for (let p = 0; p < c.width; p++) { x.fillStyle = rgb(cmap(p / (c.width - 1))); x.fillRect(p, 0, 1, c.height); }
+      const rg = range(state.q, s);
+      $('bt' + i).innerHTML = ticks(state.q, rg).map(([v, lab]) => {
+        const p = (v - rg[0]) / (rg[1] - rg[0]), cls = p < 0.06 ? 'first' : p > 0.94 ? 'last' : '';
+        return `<span class="${cls}" style="left:${(p * 100).toFixed(2)}%">${lab}</span>`;
+      }).join('');
+    });
+  }
+
+  // ---------- charts ----------
+  function lineChart(c, h, series, opts) {
+    const w = c.clientWidth, dpr = Math.min(devicePixelRatio || 1, 2);
+    if (!w) return null;
+    c.width = w * dpr; c.height = h * dpr;
+    const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const P = opts.pad, pw = w - P.l - P.r, ph = h - P.t - P.b;
+    const X = f => P.l + f * pw, Y = n => P.t + (1 - clamp01(n)) * ph;
+    x.strokeStyle = css('--line'); x.lineWidth = 1;
+    for (const n of opts.grid || [0, 0.5, 1]) { x.beginPath(); x.moveTo(P.l, Y(n) + .5); x.lineTo(P.l + pw, Y(n) + .5); x.stroke(); }
+    for (const sr of series) {
+      if (sr.fill) {
+        x.beginPath(); x.moveTo(X(0), Y(0));
+        sr.ys.forEach((n, i) => x.lineTo(X(i / (sr.ys.length - 1)), Y(n)));
+        x.lineTo(X(1), Y(0)); x.closePath(); x.globalAlpha = .14; x.fillStyle = sr.color; x.fill(); x.globalAlpha = 1;
+      }
+      x.beginPath(); sr.ys.forEach((n, i) => i ? x.lineTo(X(i / (sr.ys.length - 1)), Y(n)) : x.moveTo(X(0), Y(n)));
+      x.strokeStyle = sr.color; x.lineWidth = opts.lw || 2; x.stroke();
+    }
+    x.fillStyle = css('--muted'); x.font = '11px ' + (css('--font-mono') || 'monospace');
+    if (opts.yTicks) { x.textBaseline = 'middle'; x.textAlign = 'right'; for (const [n, lab] of opts.yTicks) x.fillText(lab, P.l - 6, Y(n)); }
+    if (opts.xTicks) { x.textBaseline = 'top'; for (const v of [0, 0.25, 0.5, 0.75, 1]) { x.textAlign = v === 0 ? 'left' : v === 1 ? 'right' : 'center'; x.fillText(v === 1 ? '1 = surface' : String(v), X(v), P.t + ph + 6); } }
+    if (state.probe != null) {
+      x.strokeStyle = css('--muted'); x.lineWidth = 1; x.beginPath(); x.moveTo(X(state.probe) + .5, P.t); x.lineTo(X(state.probe) + .5, P.t + ph); x.stroke();
+      for (const sr of series) { const i = Math.round(state.probe * (sr.ys.length - 1)); x.fillStyle = sr.color; x.beginPath(); x.arc(X(state.probe), Y(sr.ys[i]), 3.5, 0, 7); x.fill(); }
+    }
+    return { pickX: e => { const b = c.getBoundingClientRect(); return clamp01((e.clientX - b.left - P.l) / (b.width - P.l - P.r)); } };
+  }
+
+  const cmpChart = $('cmpChart');
+  let cmpPick = null;
+  function drawCmpChart() {
+    if (state.view !== 'compare') return;
+    const k = state.q, q = Q[k], shared = mode() === 'shared' || q.fixed;
+    $('cmp-chart-title').textContent = `${q.name} from centre to surface`;
+    const series = STARS.map(s => { const rg = range(k, s); return { color: css('--' + s.key), ys: s.tv[k].map((_, i) => normIdx(s, k, i, rg)) }; });
+    const rg = range(k, STARS[0]);
+    const yT = shared ? ticks(k, rg).map(([v, lab]) => [(v - rg[0]) / (rg[1] - rg[0]), lab]) : null;
+    cmpPick = lineChart(cmpChart, 240, series, { pad: { l: shared ? 58 : 8, r: 8, t: 10, b: 24 }, yTicks: yT, xTicks: true, grid: yT ? yT.map(t => t[0]) : [0, .5, 1] });
+  }
+  const onCmp = e => { if (cmpPick) setProbe(cmpPick.pickX(e)); };
+  cmpChart.addEventListener('pointermove', onCmp); cmpChart.addEventListener('pointerdown', onCmp);
+
+  function drawMinis() {
+    if (state.view === 'compare') return;
+    const s = BY[state.view];
+    for (const k of QKEYS) {
+      const card = $('mini-' + k); if (!card) continue;
+      card.classList.toggle('on', k === state.q);
+      const f = state.probe == null ? 0 : state.probe;
+      card.querySelector('.v').textContent = Q[k].fmt(s.interp(k, f));
+      const rg = (() => { const lo = Math.min(...s.tv[k]), hi = Math.max(...s.tv[k]); return Q[k].fixed ? Q[k].fixed : [Q[k].zero ? 0 : lo, hi - lo < 1e-9 ? lo + 1 : hi]; })();
+      const pk = lineChart(card.querySelector('canvas'), 70, [{ color: css('--' + s.key), fill: true, ys: s.tv[k].map((_, i) => normIdx(s, k, i, rg)) }], { pad: { l: 2, r: 2, t: 4, b: 4 }, lw: 1.6 });
+      card._pick = pk;
+    }
+  }
+  function buildMinis() {
+    $('minis').innerHTML = QKEYS.map(k => `<button type="button" class="mini" id="mini-${k}" data-q="${k}"><span class="t"><span>${Q[k].name}</span><span class="v"></span></span><canvas aria-hidden="true"></canvas></button>`).join('');
+    for (const k of QKEYS) {
+      const card = $('mini-' + k);
+      card.addEventListener('click', () => selectQ(k));
+      card.addEventListener('pointermove', e => { if (card._pick) setProbe(card._pick.pickX(e)); });
+    }
+  }
+  buildMinis();
+
+  // ---------- tables ----------
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function zonesText(s) {
+    const z = s.M.zones;
+    if (z.length === 1) return z[0][2] === 'convective' ? 'Convective from centre to surface' : 'Radiative throughout';
+    return z.map(([a, b, t]) => `${t === 'convective' ? 'Convective' : (s.key === 'wd' ? 'Conductive/radiative' : 'Radiative')} ${(a / s.R * 100).toFixed(a / s.R > 0.99 ? 1 : 0)}–${(b / s.R * 100).toFixed(b / s.R > 0.99 && b / s.R < 1 ? 1 : 0)}% of radius`).join('; ');
+  }
+  const PARAMS = [
+    ['Whole star'],
+    ['Mass', s => sci(s.M.mass) + ' M☉'],
+    ['Age', s => (s.M.age / 1e9).toFixed(2) + ' Gyr' + (s.key === 'wd' ? ' of cooling' : '')],
+    ['Radius', s => `${sci(s.M.R, 4)} R☉ (${Math.round(s.M.R_km).toLocaleString('en-US')} km)`],
+    ['Surface temperature', s => Math.round(s.M.Teff).toLocaleString('en-US') + ' K'],
+    ['Luminosity', s => sci(s.M.L) + ' L☉'],
+    ['Surface gravity, log g', s => s.M.logg.toFixed(2) + ' (cgs)'],
+    ['Mean density', s => sci(s.M.mean_rho) + ' g/cm³'],
+    ['Centre'],
+    ['Temperature', s => sci(s.M.Tc) + ' K'],
+    ['Density', s => sci(s.M.rhoc) + ' g/cm³'],
+    ['Centre ÷ mean density', s => sci(s.M.rhoc / s.M.mean_rho) + '×'],
+    ['Pressure', s => sci(s.M.Pc) + ' dyn/cm²'],
+    ['Degeneracy η', s => sci(s.M.etac) + (s.M.etac > 1 ? ' (degenerate)' : ' (ordinary gas)')],
+    ['Hydrogen / helium / C+O', s => `${s.M.Xc.toFixed(3)} / ${s.M.Yc.toFixed(3)} / ${s.M.COc.toFixed(3)}`],
+    ['Fusion power', s => sci(s.M.qc) + ' W/m³'],
+    ['Energy'],
+    ['Fusion ÷ surface luminosity', s => s.M.Lnuc_over_L > 0.01 ? s.M.Lnuc_over_L.toFixed(4) : sci(s.M.Lnuc_over_L)],
+    ['pp chain / CNO cycle', s => s.fusing ? `${pct(s.M.pp_share)} / ${pct(s.M.cno_share)}` : 'no fusion'],
+    ['Shell producing most fusion', s => s.fusing ? `${sci(s.M.r_peak, 3)} R☉ (${Math.round(s.M.r_peak / s.R * 100)}% out)` : '–'],
+    ['50% / 90% of fusion inside', s => s.fusing ? `${Math.round(s.M.r50 / s.R * 100)}% / ${Math.round(s.M.r90 / s.R * 100)}% of radius` : '–'],
+    ['Energy transport', s => zonesText(s), true],
+    ['Surface'],
+    ['Hydrogen / helium', s => `${s.M.Xsurf.toFixed(3)} / ${s.M.Ysurf.toFixed(3)}`],
+    ['Model'],
+    ['Source profile', s => s.M.source.replace(/^inlists\//, ''), true],
+    ['MESA model number', s => String(s.M.model)]
+  ];
+  function paramsRows(stars) {
+    return PARAMS.map(([label, fn, txt]) => !fn
+      ? `<tr class="group"><th colspan="${stars.length + 1}">${label}</th></tr>`
+      : `<tr><th scope="row">${label}</th>${stars.map(s => `<td class="${txt ? '' : 'n'}">${esc(fn(s))}</td>`).join('')}</tr>`).join('');
+  }
+  function renderParams() {
+    if (state.view === 'compare') {
+      $('cmp-params').innerHTML = `<thead><tr><th></th>${STARS.map(s => `<th><span class="dot ${s.key}"></span> ${s.name}${s.key === 'sun' ? (state.sun === 'matched' ? ' (matched)' : ' (validated)') : ''}</th>`).join('')}</tr></thead><tbody>${paramsRows(STARS)}</tbody>`;
+    } else {
+      const s = BY[state.view];
+      $('single-params').innerHTML = `<tbody>${paramsRows([s])}</tbody>`;
+    }
+  }
+  function renderReadouts() {
+    const f = state.probe == null ? 0 : state.probe;
+    const where = state.probe == null ? 'At the centre. Point at a cut face or a chart to move the probe.' : `${Math.round(f * 100)}% of the way from centre to surface.`;
+    if (state.view === 'compare') {
+      $('cmp-where').textContent = where + ' Each star is probed at the same fraction of its own radius.';
+      $('cmp-probe').innerHTML = `<thead><tr><th></th>${STARS.map(s => `<th><span class="dot ${s.key}"></span> ${s.name}</th>`).join('')}</tr></thead><tbody>` +
+        `<tr><th scope="row">Radius</th>${STARS.map(s => `<td class="n">${sci(f * s.R, 3)} R☉</td>`).join('')}</tr>` +
+        QKEYS.map(k => `<tr><th scope="row" class="${k === state.q ? 'on' : ''}">${Q[k].name}</th>${STARS.map(s => `<td class="n${k === state.q ? ' on' : ''}">${esc(Q[k].fmt(s.interp(k, f)))}</td>`).join('')}</tr>`).join('') +
+        `<tr><th scope="row">Transport</th>${STARS.map(s => `<td>${s.convAt(f) === 'convective' ? 'Convection' : (s.key === 'wd' ? 'Conduction' : 'Radiation')}</td>`).join('')}</tr></tbody>`;
+    } else {
+      const s = BY[state.view];
+      $('single-where').textContent = `${where} Radius ${sci(f * s.R, 3)} R☉, energy carried by ${s.convAt(f) === 'convective' ? 'convection' : (s.key === 'wd' ? 'electron conduction' : 'radiation')}. Click a chart to colour the star by it.`;
+    }
+  }
+
+  // ---------- validity checks ----------
+  function check(status, text, detail) { return { status, text, detail }; }
+  const diff = (m, r) => (m - r) / r;
+  function checksFor(s) {
+    const M = s.M, out = [];
+    if (s.key === 'sun') {
+      const rcz = M.zones.length > 1 ? M.zones[1][0] : null;
+      out.push(check(Math.abs(diff(M.L, 1)) < 0.03 ? 'ok' : 'bad', `Luminosity ${sci(M.L, 4)} L☉, ${(diff(M.L, 1) * 100).toFixed(1)}% from the Sun`, 'IAU 2015 nominal value. Mixing length and starting helium were not calibrated, so a few % is expected.'));
+      out.push(check(Math.abs(diff(M.R, 1)) < 0.01 ? 'ok' : 'bad', `Radius ${sci(M.R, 4)} R☉, ${(diff(M.R, 1) * 100).toFixed(1)}% from the Sun`, 'IAU 2015 nominal value.'));
+      out.push(check(Math.abs(diff(M.Teff, 5772)) < 0.01 ? 'ok' : 'bad', `Surface temperature ${Math.round(M.Teff)} K vs 5,772 K`, 'IAU 2015 nominal value.'));
+      if (rcz != null) { const sig = (rcz - 0.713) / 0.001; out.push(check(Math.abs(sig) <= 3 ? 'ok' : 'bad', `Convection-zone base ${rcz.toFixed(4)} R☉ vs 0.713 ± 0.001 R☉ (${Math.abs(sig).toFixed(0)}σ)`, 'Helioseismology (Basu & Antia 2004, as quoted in Bahcall, Serenelli & Basu 2005).')); }
+      { const sig = (M.Ysurf - 0.249) / 0.003; out.push(check(Math.abs(sig) <= 3 ? 'ok' : 'bad', `Surface helium ${M.Ysurf.toFixed(4)} vs 0.249 ± 0.003 (${Math.abs(sig).toFixed(1)}σ)`, 'Helioseismology, same source.')); }
+      out.push(check(Math.abs(M.Lnuc_over_L - 1) < 0.02 ? 'ok' : 'bad', `Fusion ÷ surface luminosity = ${M.Lnuc_over_L.toFixed(4)}`, 'Close to 1 means the star is on the main sequence, powered by fusion.'));
+    } else if (s.key === 'mdw') {
+      out.push(check(Math.abs(M.Lnuc_over_L - 1) < 0.02 ? 'ok' : 'bad', `Fusion ÷ surface luminosity = ${M.Lnuc_over_L.toFixed(4)}`, 'Close to 1 means it is on the main sequence and no longer contracting.'));
+      out.push(check(M.zones.length === 1 && M.zones[0][2] === 'convective' ? 'ok' : 'bad', 'Fully convective, as expected below about 0.35 M☉', 'Convective at every grid point from centre to surface.'));
+      out.push(check('ok', `Centre hydrogen 0.709 → ${M.Xc.toFixed(4)} in ${(M.age / 1e9).toFixed(2)} Gyr`, 'Convection keeps mixing fresh hydrogen into the core, so it barely changes. The Sun went from 0.71 to 0.34 in the same time.'));
+      out.push(check('info', 'Uses low-mass-star atmosphere tables (tau_100)', 'The first run, with the Sun\'s photosphere tables, failed to converge at the surface. See inlists/0.30M/README.md.'));
+      out.push(check('info', `R ${M.R.toFixed(3)} R☉, Teff ${Math.round(M.Teff)} K, L ${sci(M.L)} L☉: compare with published models`, 'Not yet checked against published low-mass-star models or observed M-dwarf radii.'));
+    } else {
+      out.push(check('ok', `Fusion ÷ luminosity = ${sci(M.Lnuc_over_L, 2)}: no meaningful fusion`, 'As expected: a white dwarf shines by releasing stored heat.'));
+      out.push(check('ok', `Centre degeneracy η = ${sci(M.etac)}`, 'Far above 1: held up by electron degeneracy pressure, not hot-gas pressure.'));
+      out.push(check('ok', `Core ${pct(M.COc)} carbon + oxygen; surface ${pct(M.Xsurf)} hydrogen`, 'A C/O core under a thin hydrogen layer, as in the starting model from MESA\'s make_co_wd test.'));
+      out.push(check('info', `Radius ${M.R.toFixed(4)} R☉ (${Math.round(M.R_km).toLocaleString('en-US')} km): compare with 40 Eridani B`, 'About 0.57 M☉ and 0.013 R☉ from memory. Confirm the values and citation before quoting agreement.'));
+      out.push(check('info', 'Physics is MESA\'s wd_cool_0.6M test case, unchanged', 'Different composition and opacities from the Sun and red dwarf, as a white dwarf\'s interior requires. It is a contrast case outside the main-sequence scope.'));
+    }
+    return out;
+  }
+  const ABOUT = {
+    sun: s => state.sun === 'matched'
+      ? 'This Sun uses the same atmosphere tables as the red dwarf, so the two differ only in mass. Its core matches the validated Sun to about 1%, but its convection zone starts too deep. Switch to "Validated" in the rail to see the model that matches helioseismology.'
+      : 'The validated solar model: BS05 starting composition, photosphere atmosphere tables, evolved to 4.61 Gyr. It is the baseline the red dwarf is compared against.',
+    mdw: () => 'A 0.30 M☉ red dwarf with the same starting composition and physics as the Sun, evolved to the same age. Only the mass and the atmosphere tables differ.',
+    wd: () => 'A 0.61 M☉ carbon-oxygen white dwarf, cooled for 9.8 Gyr from 46,000 K until its centre fell below one million K. No fusion: it is the end state of a Sun-like star, shown for contrast.'
+  };
+  function renderChecks() {
+    if (state.view === 'compare') return;
+    const s = BY[state.view], lab = { ok: 'Matches', bad: 'Differs', info: 'To note' };
+    $('checks').innerHTML = checksFor(s).map(c => `<li><span class="pill ${c.status}">${lab[c.status]}</span><span>${esc(c.text)}<small>${esc(c.detail)}</small></span></li>`).join('');
+    $('about').textContent = ABOUT[s.key](s);
+  }
+
+  // ---------- view switching ----------
+  const LEDE = {
+    compare: 'Three MESA models on one bench: the Sun at 4.6 Gyr, a 0.30 M☉ red dwarf at the same age, and a 0.61 M☉ white dwarf after 9.8 Gyr of cooling. Each is one radial profile spun into a ball.',
+    sun: 'The 1.0 M☉ solar model at 4.61 Gyr: a radiative core under a convective envelope.',
+    mdw: 'The 0.30 M☉ red dwarf at 4.61 Gyr: convective from centre to surface.',
+    wd: 'The 0.61 M☉ white dwarf after 9.8 Gyr of cooling: no fusion, held up by degenerate electrons.'
+  };
+  function syncControls() {
+    const cmp = state.view === 'compare';
+    $('q-' + state.q).checked = true;
+    $('m-' + mode()).checked = true;
+    $('m-shared').nextElementSibling.textContent = cmp ? 'Same for all' : 'Same as all three';
+    $('m-own').nextElementSibling.textContent = cmp ? "Each star's own" : "This star's own";
+    $('ssel').hidden = !cmp;
+    $('vsel').hidden = !(cmp || state.view === 'sun');
+    $('v-' + state.sun).checked = true;
+    $('ringnote').textContent = 'Solid ring: 90% of fusion power is inside it. Dashed ring: a boundary between convective and radiative layers.' + (cmp || state.view === 'mdw' ? ' The red dwarf has no dashed ring because it convects all the way through.' : '');
+  }
+  function render() {
+    syncControls(); layout(); paint(); drawBars(); renderParams(); renderChecks(); renderReadouts(); drawCmpChart(); drawMinis();
+  }
+  function route() {
+    const h = location.hash.replace('#', '');
+    const v = h === 'sun' ? 'sun' : h === 'red-dwarf' ? 'mdw' : h === 'white-dwarf' ? 'wd' : 'compare';
+    const changed = v !== state.view;
+    state.view = v;
+    document.querySelectorAll('nav.tabs a').forEach(a => { if (a.dataset.view === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    $('v-compare').hidden = v !== 'compare'; $('v-single').hidden = v === 'compare';
+    $('title').textContent = v === 'compare' ? 'Three stars, cut open' : BY[v].name + ', cut open';
+    $('lede').textContent = LEDE[v];
+    if (changed || !route.done) { state.probe = null; if (has3D) for (const s of STARS) s.probeArc.visible = false; }
+    route.done = true;
+    render(); frame();
+  }
+  function selectQ(k) { state.q = k; save(); paint(); drawBars(); renderReadouts(); drawCmpChart(); drawMinis(); $('q-' + k).checked = true; }
+
+  $('qsel').addEventListener('change', e => selectQ(e.target.value));
+  $('msel').addEventListener('change', e => { if (state.view === 'compare') state.cmpMode = e.target.value; else state.oneMode = e.target.value; paint(); drawBars(); drawCmpChart(); });
+  $('ssel').addEventListener('change', e => { state.size = e.target.value; layout(); frame(); });
+  $('vsel').addEventListener('change', e => { state.sun = e.target.value; save(); bind(BY.sun, RAW[state.sun]); buildRings(BY.sun); render(); });
+  $('markers').addEventListener('change', e => { state.markers = e.target.checked; for (const s of STARS) if (s.rings) s.rings.visible = state.markers; });
+  addEventListener('hashchange', route);
+  function applyTheme() { if (has3D) scene.background = new THREE.Color(css('--stage') || '#07090d'); drawBars(); drawCmpChart(); drawMinis(); }
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
+  new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  let lastAspect = 0;
+  const ro = new ResizeObserver(() => {
+    resize();
+    if (has3D && Math.abs(camera.aspect - lastAspect) > 0.02) { lastAspect = camera.aspect; frame(); }
+    drawBars(); drawCmpChart(); drawMinis();
+  });
+  ro.observe(document.querySelector('.stage')); ro.observe(document.querySelector('.wrap'));
+
+  resize(); applyTheme(); route();
+}
+</script>
+</body>
+</html>
